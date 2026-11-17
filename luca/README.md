@@ -1,28 +1,27 @@
-# BVapp — Casos de uso de Gestão de Serviços
+# BVapp — Testes funcionais de Gestão de Serviços
 
 **Autor:** Luca Lopes Marques  
 **Instituição:** Instituto Federal da Paraíba — IFPB  
 **Disciplina:** Verificação, Validação e Testes de Software
 
-Sete casos de uso documentam os requisitos de Gestão de Serviços, sem repetir cenários equivalentes para completar uma quantidade. Cada arquivo segue o padrão Objetivo, Requisitos, Ator, fluxo principal [FP], alternativas [A1]... e regras [RN1]..., com narrativa de ações do ator e respostas esperadas do sistema.
+Seis arquivos Python, com cenários inteiramente comentados e aguardando automação, documentam os requisitos de Gestão de Serviços, sem repetir cenários equivalentes para completar uma quantidade. Cada arquivo segue o padrão Objetivo, Requisitos, Ator, fluxo principal [FP], alternativas [A1]... e regras [RN1]..., com narrativa de ações do ator e respostas esperadas do sistema.
 
 Os arquivos descrevem expectativas para execução futura. Nenhum cenário foi executado no BVapp e a revisão documental não comprova implementação concluída ou aprovação de stakeholders.
 
 ## Requisitos
 
-Os dez requisitos locais estão em [requisitos/requisitos-funcionais.md](requisitos/requisitos-funcionais.md), no formato de histórias de usuário. Contêm objetivos e dados dos formulários; as validações e alternativas detalhadas ficam nos cenários. RF001 a RF010 identificam requisitos desta documentação, não os RF do exemplo de produtos e garantias.
+Os nove requisitos locais estão em [requisitos/requisitos-funcionais.md](requisitos/requisitos-funcionais.md), no formato de histórias de usuário. Contêm objetivos e dados dos formulários; as validações e alternativas detalhadas ficam nos cenários. RF001 a RF009 identificam requisitos desta documentação, não os RF do exemplo de produtos e garantias.
 
-## Casos de uso
+## Testes funcionais
 
-| Caso | Objetivo | Requisitos |
+| Arquivo de teste | Objetivo | Requisitos |
 | --- | --- | --- |
-| [UC001 — Manter serviços](bvapp/servicos/tests/cenarios/UC001.md) | Cadastrar, editar, tratar vínculos, alterar status e remover | RF001, RF005, RF006 |
-| [UC002 — Consultar e ordenar](bvapp/servicos/tests/cenarios/UC002.md) | Listar e ordenar pelas cinco colunas antes da paginação | RF002, RF003 |
-| [UC003 — Buscar e filtrar](bvapp/servicos/tests/cenarios/UC003.md) | Combinar busca e filtros, validar intervalos e limpar | RF007 |
-| [UC004 — Visualizar serviço e relações](bvapp/servicos/tests/cenarios/UC004.md) | Detalhes, próxima execução, ativos, OS e abertura do ID escolhido | RF004 |
-| [UC005 — Exportar lista](bvapp/servicos/tests/cenarios/UC005.md) | PDF e CSV do conjunto filtrado e ordenado | RF008 |
-| [UC006 — Exportar individual](bvapp/servicos/tests/cenarios/UC006.md) | PDF exclusivo de um serviço e suas relações | RF009 |
-| [UC007 — Controlar acesso](bvapp/servicos/tests/cenarios/UC007.md) | Autenticação e permissão efetiva para cada operação | RF010 |
+| [test_rf001_inclusao_edicao_exclusao_servicos.py](../functional_tests/test_rf001_inclusao_edicao_exclusao_servicos.py) | Cadastrar, editar, tratar vínculos, alterar status e remover | RF001, RF005, RF006 |
+| [test_rf002_consulta_ordenacao_servicos.py](../functional_tests/test_rf002_consulta_ordenacao_servicos.py) | Listar e ordenar pelas cinco colunas antes da paginação | RF002, RF003 |
+| [test_rf007_busca_filtros_servicos.py](../functional_tests/test_rf007_busca_filtros_servicos.py) | Combinar busca e filtros, validar intervalos e limpar | RF007 |
+| [test_rf004_visualizacao_detalhes_relacoes.py](../functional_tests/test_rf004_visualizacao_detalhes_relacoes.py) | Detalhes, próxima execução, ativos, OS e abertura do ID escolhido | RF004 |
+| [test_rf008_exportacao_lista_servicos.py](../functional_tests/test_rf008_exportacao_lista_servicos.py) | PDF e CSV do conjunto filtrado e ordenado | RF008 |
+| [test_rf009_exportacao_servico_individual.py](../functional_tests/test_rf009_exportacao_servico_individual.py) | PDF exclusivo de um serviço e suas relações | RF009 |
 
 ## Cobertura e rotas
 
