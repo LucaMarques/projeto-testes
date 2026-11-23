@@ -1,0 +1,18 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "BVapp didático: iniciar aplicação",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": ["run.py"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "bvapp",
+        "pattern": {"regexp": "^UNUSED_ERROR:(.*):(\\d+):(.*)$", "file": 1, "line": 2, "message": 3},
+        "background": {"activeOnStart": true, "beginsPattern": "Serving Flask app", "endsPattern": "Running on http://127\\.0\\.0\\.1:5000"}
+      }
+    }
+  ]
+}

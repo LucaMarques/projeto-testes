@@ -1,0 +1,7 @@
+from app import create_app
+
+if __name__ == "__main__":
+    app = create_app()
+    app.extensions["lab_store"].start_scheduler()
+    # One process owns the in-memory store and the scheduler.
+    app.run(host="127.0.0.1", port=5000, debug=False, threaded=True, use_reloader=False)

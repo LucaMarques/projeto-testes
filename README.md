@@ -2,6 +2,22 @@
 
 Os testes funcionais ficam em [functional_tests](functional_tests/).
 
+## Aplicação para a atividade
+
+O projeto inclui uma versão didática local do BVapp, com **Flask e dados fictícios em memória**, preparada para a futura automação com Selenium. Não precisa de Docker nem banco de dados. Os arquivos de testes continuam comentados; a automação ainda não foi implementada.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe run.py
+```
+
+Abra <http://127.0.0.1:5000> e escolha uma identidade fictícia. Em **Preparar ambiente**, restaure a massa do cenário, ajuste o relógio e as permissões ou prepare falhas controladas. Reiniciar a aplicação restaura os dados iniciais.
+
+A aplicação inclui serviços, ordens de serviço, contas/ativos de apoio, exportações PDF/CSV, alertas automáticos, leitura por destinatário e evidências de auditoria e envio.
+
+Consulte o [guia do ambiente](docs/ambiente.md) para a correspondência entre cenários e massas, as rotas, os recursos de preparação e as decisões provisórias dos requisitos ainda pendentes.
+
 ## Responsabilidade de Luca
 
 Os testes de **RF001 a RF009**, correspondentes aos casos **UC001 a UC006**, são de **Luca Lopes Marques**, no módulo de Gestão de Serviços.

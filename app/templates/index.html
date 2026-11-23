@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BVapp · Ambiente de testes</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/servicos">bv<span>app</span><small>Gestão de manutenção</small></a>
+    <span class="nav-caption">ÁREA DE GESTÃO</span>
+    <nav aria-label="Menu principal">
+      <a href="/servicos" data-nav="servicos">◈ <span>Serviços</span></a>
+      <a href="/ordens-servico" data-nav="ordens">▤ <span>Ordens de Serviço</span></a>
+      <a href="/area-cooperado/feed-alertas" data-nav="alertas">♧ <span>Alertas</span></a>
+    </nav>
+    <div class="sidebar-bottom"><a href="/laboratorio">⚙ Preparar ambiente</a><p>Ambiente didático<br>Somente dados fictícios</p></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><span>Cooperativa Solar <span class="pill">Local</span></span>
+      <div class="toolbar"><button id="bell" data-action="bell" aria-label="Notificações" aria-expanded="false">Notificações <span id="unread">0</span></button><span id="identity"></span><button id="logout" data-action="logout" hidden>Sair</button></div>
+    </header>
+    <section id="notifications" class="notification-menu" aria-label="Notificações" hidden></section>
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+    <main id="main" tabindex="-1"><p>Carregando aplicação…</p></main>
+  </div>
+  <dialog id="editor"><div id="editor-content"></div></dialog>
+  <dialog id="details" class="drawer"><div id="detail-content"></div></dialog>
+  <dialog id="confirmation"><form id="confirmation-form"><h2 id="confirm-title">Confirmar operação</h2><p id="confirm-text"></p><p class="inline-error" role="alert"></p><footer><button type="button" data-action="cancel-confirm">Cancelar</button><button type="submit" class="primary" id="confirm-submit">Confirmar</button></footer></form></dialog>
+  <dialog id="export-dialog"><form id="export-form"><h2>Exportar consulta</h2><label for="export-format">Formato</label><select id="export-format" name="format"><option value="pdf">PDF</option><option value="csv">CSV</option></select><footer><button type="button" data-action="close-export">Cancelar</button><button class="primary" type="submit">Exportar</button></footer></form></dialog>
+  <dialog id="busy" aria-label="Carregamento"><p role="status">Gerando arquivo, aguarde…</p></dialog>
+  <noscript>Ative JavaScript para utilizar a aplicação.</noscript>
+</body>
+</html>
