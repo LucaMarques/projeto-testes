@@ -316,7 +316,8 @@ function fillPermissions(id) {
 
 document.addEventListener('click', async event=>{
   const anchor=event.target.closest('a');
-  if(anchor&&anchor.origin===location.origin&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey) {
+  // Downloads (including same-origin blobs) must retain the browser's default action.
+  if(anchor&&!anchor.hasAttribute('download')&&['http:','https:'].includes(anchor.protocol)&&anchor.origin===location.origin&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey) {
     event.preventDefault();
     try {await navigate(anchor.pathname+anchor.search);} catch(error) {notify(error.message,true);}
     return;

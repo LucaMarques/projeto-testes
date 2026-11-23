@@ -35,24 +35,24 @@ projeto-testes/
 │   └── cenarios.md
 └── functional_tests/
     ├── __init__.py
-    ├── test_rf010_manter_ordem_servico.py
-    ├── test_rf011_consultar_filtrar_exportar.py
-    ├── test_rf012_detalhes_conta.py
-    ├── test_rf013_ativos_associados.py
-    ├── test_rf014_confirmacao_status.py
-    ├── test_rf015_exportacao_individual.py
-    ├── test_rf016_gestao_rapida.py
+    ├── test_rf007_manter_ordem_servico.py
+    ├── test_rf008_consultar_filtrar_exportar.py
+    ├── test_rf009_detalhes_conta.py
+    ├── test_rf010_ativos_associados.py
+    ├── test_rf011_confirmacao_status.py
+    ├── test_rf012_exportacao_individual.py
+    ├── test_rf013_gestao_rapida.py
 ```
 
 | Caso de uso | Funcionalidade | Arquivo |
 | --- | --- | --- |
-| UC001 | Manter Ordem de Serviço | [test_rf010_manter_ordem_servico.py](../functional_tests/test_rf010_manter_ordem_servico.py) |
-| UC002 | Consultar, filtrar e exportar Ordens de Serviço | [test_rf011_consultar_filtrar_exportar.py](../functional_tests/test_rf011_consultar_filtrar_exportar.py) |
-| UC003 | Visualizar detalhes da OS e consultar a conta associada | [test_rf012_detalhes_conta.py](../functional_tests/test_rf012_detalhes_conta.py) |
-| UC004 | Visualizar ativos associados à Ordem de Serviço | [test_rf013_ativos_associados.py](../functional_tests/test_rf013_ativos_associados.py) |
-| UC005 | Confirmar ou cancelar a alteração de status da OS | [test_rf014_confirmacao_status.py](../functional_tests/test_rf014_confirmacao_status.py) |
-| UC006 | Exportar o PDF individual de uma Ordem de Serviço | [test_rf015_exportacao_individual.py](../functional_tests/test_rf015_exportacao_individual.py) |
-| UC007 | Consultar indicadores e acessar listagens pela Gestão rápida | [test_rf016_gestao_rapida.py](../functional_tests/test_rf016_gestao_rapida.py) |
+| UC001 | Manter Ordem de Serviço | [test_rf007_manter_ordem_servico.py](../functional_tests/test_rf007_manter_ordem_servico.py) |
+| UC002 | Consultar, filtrar e exportar Ordens de Serviço | [test_rf008_consultar_filtrar_exportar.py](../functional_tests/test_rf008_consultar_filtrar_exportar.py) |
+| UC003 | Visualizar detalhes da OS e consultar a conta associada | [test_rf009_detalhes_conta.py](../functional_tests/test_rf009_detalhes_conta.py) |
+| UC004 | Visualizar ativos associados à Ordem de Serviço | [test_rf010_ativos_associados.py](../functional_tests/test_rf010_ativos_associados.py) |
+| UC005 | Confirmar ou cancelar a alteração de status da OS | [test_rf011_confirmacao_status.py](../functional_tests/test_rf011_confirmacao_status.py) |
+| UC006 | Exportar o PDF individual de uma Ordem de Serviço | [test_rf012_exportacao_individual.py](../functional_tests/test_rf012_exportacao_individual.py) |
+| UC007 | Consultar indicadores e acessar listagens pela Gestão rápida | [test_rf013_gestao_rapida.py](../functional_tests/test_rf013_gestao_rapida.py) |
 
 Consulte também o [README dos cenários funcionais](cenarios.md).
 
@@ -108,16 +108,16 @@ Esta entrega corresponde à especificação e organização dos cenários de tes
 
 ## Numeração neste projeto
 
-Os sete arquivos de Mariana usam RF010 a RF016 na nomenclatura, continuando a numeração de Luca (RF001 a RF009). Esses números são identificadores locais de organização dos testes; não substituem os IDs dos critérios de aceitação da fonte. Os casos originais UC001 a UC007 e seu conteúdo foram preservados como comentários.
+Os sete arquivos de Mariana usam RF007 a RF013 na nomenclatura, continuando a numeração dos arquivos de Luca (001 a 006). Esses números são identificadores locais de organização dos testes; não substituem os IDs dos critérios de aceitação da fonte. Os casos originais UC001 a UC007 e seu conteúdo foram preservados como comentários.
 
 | Identificador local | Caso original | Arquivo |
 | --- | --- | --- |
-| RF010 | UC001 | [test_rf010_manter_ordem_servico.py](../functional_tests/test_rf010_manter_ordem_servico.py) |
-| RF011 | UC002 | [test_rf011_consultar_filtrar_exportar.py](../functional_tests/test_rf011_consultar_filtrar_exportar.py) |
-| RF012 | UC003 | [test_rf012_detalhes_conta.py](../functional_tests/test_rf012_detalhes_conta.py) |
-| RF013 | UC004 | [test_rf013_ativos_associados.py](../functional_tests/test_rf013_ativos_associados.py) |
-| RF014 | UC005 | [test_rf014_confirmacao_status.py](../functional_tests/test_rf014_confirmacao_status.py) |
-| RF015 | UC006 | [test_rf015_exportacao_individual.py](../functional_tests/test_rf015_exportacao_individual.py) |
-| RF016 | UC007 | [test_rf016_gestao_rapida.py](../functional_tests/test_rf016_gestao_rapida.py) |
+| RF007 | UC001 | [test_rf007_manter_ordem_servico.py](../functional_tests/test_rf007_manter_ordem_servico.py) |
+| RF008 | UC002 | [test_rf008_consultar_filtrar_exportar.py](../functional_tests/test_rf008_consultar_filtrar_exportar.py) |
+| RF009 | UC003 | [test_rf009_detalhes_conta.py](../functional_tests/test_rf009_detalhes_conta.py) |
+| RF010 | UC004 | [test_rf010_ativos_associados.py](../functional_tests/test_rf010_ativos_associados.py) |
+| RF011 | UC005 | [test_rf011_confirmacao_status.py](../functional_tests/test_rf011_confirmacao_status.py) |
+| RF012 | UC006 | [test_rf012_exportacao_individual.py](../functional_tests/test_rf012_exportacao_individual.py) |
+| RF013 | UC007 | [test_rf013_gestao_rapida.py](../functional_tests/test_rf013_gestao_rapida.py) |
 
 Fonte: [repositório de Mariana](https://github.com/fariassmari/bvapp-cenarios-gestao-ordens-servico).

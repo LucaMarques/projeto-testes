@@ -201,7 +201,9 @@ def query(data, table, params):
         start = parse_date(params.get(key+"_inicio"))
         end = parse_date(params.get(key+"_fim"))
         if start and end and start > end:
-            raise DomainError("A data inicial não pode ser posterior à data final.")
+            label = {"data_inicio":"Início", "data_ultima_realizacao":"Última realização",
+                     "data_abertura":"Abertura", "data_prevista":"Previsão"}[key]
+            raise DomainError(f"{label}: a data inicial não pode ser posterior à data final.")
         if start or end:
             rows = [r for r in rows if r.get(key) and (not start or r[key] >= start) and (not end or r[key] <= end)]
     sort = params.get("order_by", "nome" if services else "id")

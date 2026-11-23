@@ -19,21 +19,21 @@ O escopo normativo é RF03011–RF03013 e seus 17 critérios de aceitação. O c
 
 ## Numeração neste projeto
 
-Os dez arquivos de Ryan usam **RF017 a RF026**, continuando a numeração após Mariana. Esses números identificam os arquivos neste projeto e não substituem os requisitos originais **RF03011 a RF03013**, os critérios de aceitação ou os casos **UC001 a UC010**.
+Os dez arquivos de Ryan usam **RF014 a RF023**, continuando a numeração após Mariana. Esses números identificam os arquivos neste projeto e não substituem os requisitos originais **RF03011 a RF03013**, os critérios de aceitação ou os casos **UC001 a UC010**.
 
 Os cenários foram convertidos em arquivos Python inteiramente comentados, com os links ajustados à estrutura atual. A automação ainda não foi implementada.
 
 | Identificador local | Caso original | Arquivo de teste |
 | --- | --- | --- |
-| RF017 | UC001 | [test_rf017_verificacao_automatica_alertas.py](../functional_tests/test_rf017_verificacao_automatica_alertas.py) |
-| RF018 | UC002 | [test_rf018_calculo_proxima_manutencao.py](../functional_tests/test_rf018_calculo_proxima_manutencao.py) |
-| RF019 | UC003 | [test_rf019_geracao_alerta_manutencao_proxima.py](../functional_tests/test_rf019_geracao_alerta_manutencao_proxima.py) |
-| RF020 | UC004 | [test_rf020_prevencao_alertas_duplicados.py](../functional_tests/test_rf020_prevencao_alertas_duplicados.py) |
-| RF021 | UC005 | [test_rf021_envio_alerta_gestores_tecnicos.py](../functional_tests/test_rf021_envio_alerta_gestores_tecnicos.py) |
-| RF022 | UC006 | [test_rf022_notificacao_informacoes_completas.py](../functional_tests/test_rf022_notificacao_informacoes_completas.py) |
-| RF023 | UC007 | [test_rf023_registro_envio_historico.py](../functional_tests/test_rf023_registro_envio_historico.py) |
-| RF024 | UC008 | [test_rf024_consulta_atualizacao_lista_alertas.py](../functional_tests/test_rf024_consulta_atualizacao_lista_alertas.py) |
-| RF025 | UC009 | [test_rf025_marcacao_alerta_visualizado.py](../functional_tests/test_rf025_marcacao_alerta_visualizado.py) |
-| RF026 | UC010 | [test_rf026_acesso_servico_os_alerta.py](../functional_tests/test_rf026_acesso_servico_os_alerta.py) |
+| RF014 | UC001 | [test_rf014_verificacao_automatica_alertas.py](../functional_tests/test_rf014_verificacao_automatica_alertas.py) |
+| RF015 | UC002 | [test_rf015_calculo_proxima_manutencao.py](../functional_tests/test_rf015_calculo_proxima_manutencao.py) |
+| RF016 | UC003 | [test_rf016_geracao_alerta_manutencao_proxima.py](../functional_tests/test_rf016_geracao_alerta_manutencao_proxima.py) |
+| RF017 | UC004 | [test_rf017_prevencao_alertas_duplicados.py](../functional_tests/test_rf017_prevencao_alertas_duplicados.py) |
+| RF018 | UC005 | [test_rf018_envio_alerta_gestores_tecnicos.py](../functional_tests/test_rf018_envio_alerta_gestores_tecnicos.py) |
+| RF019 | UC006 | [test_rf019_notificacao_informacoes_completas.py](../functional_tests/test_rf019_notificacao_informacoes_completas.py) |
+| RF020 | UC007 | [test_rf020_registro_envio_historico.py](../functional_tests/test_rf020_registro_envio_historico.py) |
+| RF021 | UC008 | [test_rf021_consulta_atualizacao_lista_alertas.py](../functional_tests/test_rf021_consulta_atualizacao_lista_alertas.py) |
+| RF022 | UC009 | [test_rf022_marcacao_alerta_visualizado.py](../functional_tests/test_rf022_marcacao_alerta_visualizado.py) |
+| RF023 | UC010 | [test_rf023_acesso_servico_os_alerta.py](../functional_tests/test_rf023_acesso_servico_os_alerta.py) |
 
 Fonte: [repositório de Ryan](https://github.com/Ryann702/bvapp-alertas-github).
