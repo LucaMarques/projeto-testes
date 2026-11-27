@@ -1,4 +1,3 @@
-# '''
 # UC006 - Exportar o PDF individual de uma Ordem de Serviço
 # 
 # Objetivo: Permitir que o usuário exporte a OS selecionada, respeitando as permissões para os dados de ativos e da conta.
@@ -23,7 +22,6 @@
 # - O serviço S01 possui ativos atuais, não removidos, cujos dados são conhecidos.
 # - Existe outra OS com descrição e identificador diferentes, para conferir que o arquivo corresponde à seleção correta.
 # - Existe uma OS não removida, identificada como OS_REFERENCIA, com identificador conhecido e os dados planejados. Essa OS não possui conta vinculada.
-# - Os dados são planejados para documentação, sem execução de testes.
 # 
 # Dados planejados:
 # - Data de referência: 01/11/2026, às 12:00 UTC.
@@ -34,9 +32,31 @@
 # - Data de abertura: 02/11/2026.
 # - Data prevista de conclusão: 05/11/2026.
 # - Data de conclusão: não informada.
-# - Ativos do serviço: A01, tipo Painel, e A02, tipo Inversor,
-#   com números de série e status conhecidos.
-# '''
+# - Ativos do serviço: A01 e A02, tipo Painel, com números de série e status conhecidos.
+#
+# Infraestrutura e preparação compartilhadas pelos fluxos abaixo.
+import pytest
+from functional_tests.support import assert_no_internal_error, business_state, pdf_text
+
+pytestmark = pytest.mark.mariana
+API = "/api/v1/ordens_servico/"
+
+
+@pytest.fixture
+def exportacao(ui, lab):
+    lab.reset("mariana_detalhes")
+    ui.driver.get(ui.base_url + "/ordens-servico")
+    ui.wait_list()
+    return ui
+
+
+def texto_pdf(ui, id):
+    ui.search(id)
+    ui.detail(id)
+    arquivo = ui.download(individual=True)
+    assert arquivo.name == f"ordem_servico_{id}_20261101_120000.pdf"
+    assert ui.text('#notice[data-error="false"]') == "Arquivo gerado com sucesso!"
+    return " ".join(pdf_text(arquivo).split())
 # 
 # 
 # # [FP] - FLUXO PRINCIPAL
@@ -77,6 +97,24 @@
 # 
 # # 10. O ator confere que o nome do arquivo identifica a OS e contém a data e a hora da geração. [P1]
 # 
+@pytest.mark.cenario("UC006", "FP")
+def test_pdf_da_os_selecionada_com_dados_e_ativos(exportacao, lab):
+    lab.prepare(lambda dados: dados["ativos"]["A03"].update(deletado=True))
+    antes = business_state(lab.state())
+    texto = texto_pdf(exportacao, "OS_REFERENCIA")
+    for trecho in (
+        "Ordem de Serviço OS_REFERENCIA", "ID: OS_REFERENCIA", "Serviço: Limpeza de painéis",
+        "Prestador: Solar Manutenção", "Descrição: Limpeza programada dos painéis do bloco A",
+        "Solicitante: Gestora Ana", "Custo: R$ 150,00", "Status: Aberta",
+        "Abertura: 02/11/2026", "Prevista: 05/11/2026", "Conclusão: Não informado",
+        "Ativo A01", "Número de série: PAINEL-001", "Ativo A02",
+        "Número de série: PAINEL-002", "Nenhuma conta associada",
+    ):
+        assert trecho in texto
+    assert "Ativo A03" not in texto
+    assert "OS_CONTA" not in texto
+    assert business_state(lab.state()) == antes
+
 # 
 # # [A1] - USUÁRIO SEM AUTORIZAÇÃO PARA EXPORTAR
 # # ---------------------------------------------------------------
@@ -87,6 +125,17 @@
 # 
 # # 3. O mesmo bloqueio deve ocorrer quando não houver autenticação.
 # 
+@pytest.mark.cenario("UC006", "A1")
+def test_pdf_exige_permissao_e_sessao(exportacao, lab):
+    lab.prepare(lambda dados: dados["users"]["G01"]["permissoes"].remove("OS_VISUALIZAR"))
+    resposta = exportacao.request(API + "OS_REFERENCIA/export")
+    assert resposta["status"] == 403
+    assert "application/pdf" not in resposta["type"]
+    assert exportacao.request("/api/session", "DELETE", {})["status"] == 200
+    resposta = exportacao.request(API + "OS_REFERENCIA/export")
+    assert resposta["status"] == 401
+    assert not list(exportacao.downloads.iterdir())
+
 # 
 # # [A2] - PERMISSÃO E AUSÊNCIA DE ATIVOS
 # # ---------------------------------------------------------------
@@ -101,6 +150,23 @@
 # 
 # # 5. O PDF apresenta: "Nenhum ativo associado"
 # 
+@pytest.mark.cenario("UC006", "A2")
+def test_pdf_sem_permissao_de_ativos_omite_secao(exportacao, lab):
+    lab.prepare(lambda dados: dados["users"]["G01"]["permissoes"].remove("ATIVO_VISUALIZAR"))
+    texto = texto_pdf(exportacao, "OS_REFERENCIA")
+    assert "Ordem de Serviço OS_REFERENCIA" in texto
+    assert "Ativo A01" not in texto
+    assert "Número de série" not in texto
+    assert "Nenhum ativo associado" not in texto
+
+
+@pytest.mark.cenario("UC006", "A2")
+def test_pdf_sem_ativos_informa_ausencia(exportacao, lab):
+    lab.prepare(lambda dados: dados["servicos"]["S01"].update(ativos=[]))
+    texto = texto_pdf(exportacao, "OS_REFERENCIA")
+    assert "Nenhum ativo associado" in texto
+    assert "Ativo A01" not in texto
+
 # 
 # # [A3] - USUÁRIO SEM PERMISSÃO FINANCEIRA
 # # ---------------------------------------------------------------
@@ -113,6 +179,14 @@
 # 
 # # 4. A permissão de exportar a OS não concede automaticamente acesso aos dados financeiros.
 # 
+@pytest.mark.cenario("UC006", "A3")
+def test_pdf_sem_permissao_financeira_omite_conta(exportacao, lab):
+    lab.prepare(lambda dados: dados["users"]["G01"]["permissoes"].remove("CONTA_VISUALIZAR"))
+    texto = texto_pdf(exportacao, "OS_CONTA")
+    assert "Ordem de Serviço OS_CONTA" in texto
+    assert "Conta associada" not in texto
+    assert "Manutenção solar" not in texto
+
 # 
 # # [A4] - OS COM CONTA ASSOCIADA
 # # ---------------------------------------------------------------
@@ -131,6 +205,18 @@
 # 
 # # 4. O ator compara os dados do PDF com os dados conhecidos da conta e com a visualização detalhada.
 # 
+@pytest.mark.cenario("UC006", "A4")
+def test_pdf_inclui_conta_elegivel_da_os(exportacao, lab):
+    antes = business_state(lab.state())
+    texto = texto_pdf(exportacao, "OS_CONTA")
+    for trecho in (
+        "Conta associada", "Nome: Manutenção solar", "Descrição: Serviço contratado",
+        "Valor total: R$ 150,00", "Status: Pendente", "Tipo: Despesa",
+        "Lançamento: 01/11/2026",
+    ):
+        assert trecho in texto
+    assert business_state(lab.state()) == antes
+
 # 
 # # [A5] - FALHA NA GERAÇÃO DO PDF
 # # ---------------------------------------------------------------
@@ -143,6 +229,19 @@
 # 
 # # 4. O sistema não disponibiliza arquivo inválido nem apresenta a mensagem de sucesso.
 # 
+@pytest.mark.cenario("UC006", "A5")
+def test_falha_pdf_nao_gera_arquivo(exportacao, lab):
+    antes = business_state(lab.state())
+    exportacao.search("OS_REFERENCIA")
+    exportacao.detail("OS_REFERENCIA")
+    lab.fault("ordens.exportar_individual")
+    exportacao.download(individual=True, error=True)
+    erro = exportacao.text('#notice[data-error="true"]')
+    assert_no_internal_error(erro)
+    assert "Arquivo gerado com sucesso" not in erro
+    assert not list(exportacao.downloads.iterdir())
+    assert business_state(lab.state()) == antes
+
 # 
 # # [RN1] - CORRESPONDÊNCIA DO ARQUIVO
 # # ---------------------------------------------------------------
@@ -164,4 +263,3 @@
 # # A inclusão dos dados financeiros exige também autorização para consultar a conta.
 # 
 # # A ausência de uma permissão adicional não autoriza a exposição dos dados da seção correspondente.
-# 
