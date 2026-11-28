@@ -31,7 +31,7 @@ Os testes dos casos **UC001 a UC006** são de **Luca Lopes Marques**, no módulo
 | UC005 | RF008 | [Exportação da lista de serviços](functional_tests/test_rf003_exportacao_lista_servicos.py) |
 | UC006 | RF009 | [Exportação de serviço individual](functional_tests/test_rf004_exportacao_servico_individual.py) |
 
-Os nomes seguem `test_rfxxx_operacao.py`, com numeração sequencial de **001 a 021**: Luca **001–004**, Mariana **005–011** e Ryan **012–021**. O número no nome organiza o arquivo; os requisitos originais permanecem nos cenários e nas tabelas de cobertura.
+Os nomes seguem `test_rfxxx_operacao.py`, com numeração sequencial de **001 a 025**: Luca **001–004**, Mariana **005–011**, Ryan **012–021** e Thatyane **022–025**. O número no nome organiza o arquivo; os requisitos originais permanecem nos cenários e nas tabelas de cobertura.
 
 Os quatro arquivos de Luca contêm testes executáveis e preservam os cenários originais como comentários. O pacote inclui [__init__.py](functional_tests/__init__.py).
 
@@ -102,3 +102,24 @@ Os testes **RF012 a RF021**, correspondentes aos casos originais **UC001 a UC010
 - [Pendências de requisitos](ryan/docs/pendencias.md)
 - [Evidências do BVapp](ryan/docs/evidencias-bvapp.md)
 - [Repositório de origem](https://github.com/Ryann702/bvapp-alertas-github)
+
+## Responsabilidade de Thatyane
+
+Os testes **RF022 a RF025**, correspondentes aos casos originais **UC001 a
+UC004**, são de **Thatyane Iasmyn Andrade Alves**, no módulo de Gestão de Tipos
+de Serviço. Essa numeração continua a sequência geral do projeto; os requisitos
+originais **RF03001 a RF03009** permanecem registrados na documentação do módulo.
+
+| Identificador local | Caso original | Arquivo de teste |
+| --- | --- | --- |
+| RF022 | UC001 | [Manter Tipo de Serviço](functional_tests/test_rf022_manter_tipo_servico.py) |
+| RF023 | UC002 | [Consultar, pesquisar e exportar Tipos de Serviço](functional_tests/test_rf023_consultar_pesquisar_exportar_tipos_servico.py) |
+| RF024 | UC003 | [Visualizar e exportar Tipo de Serviço](functional_tests/test_rf024_visualizar_exportar_tipo_servico.py) |
+| RF025 | UC004 | [Alterar status de Tipo de Serviço](functional_tests/test_rf025_alterar_status_tipo_servico.py) |
+
+## Documentação de Thatyane
+
+- [Apresentação e responsabilidade](thatyane/README.md)
+- [Cenários funcionais](thatyane/cenarios.md)
+- [Requisitos funcionais](thatyane/requisitos/requisitos-funcionais.md)
+- [Rastreabilidade](thatyane/docs/rastreabilidade.md)
