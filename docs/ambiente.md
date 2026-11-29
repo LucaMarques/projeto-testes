@@ -2,7 +2,7 @@
 
 Aplicação local destinada aos cenários de Luca, Mariana e Ryan. Usa Flask, HTML/CSS/JavaScript e dados em memória. Não exige Docker, PostgreSQL, Redis, Celery, Next.js ou serviços externos. As operações alteram o estado de verdade durante a vida do processo; reiniciar restaura a demonstração. O PDF é um arquivo PDF gerado pelo ReportLab, e o CSV usa UTF-8 com BOM e delimitador `;`.
 
-Esta aplicação é uma adaptação para a atividade, não uma execução do BVapp de produção. Os seis arquivos de Luca em [functional_tests](../functional_tests/) possuem testes Selenium executáveis, preservando os cenários comentados. Mariana e Ryan continuam documentais. Veja [execução e cobertura dos testes de Luca](selenium-luca.md).
+Esta aplicação é uma adaptação para a atividade, não uma execução do BVapp de produção. Os quatro arquivos de Luca em [functional_tests](../functional_tests/) possuem testes Selenium executáveis, preservando os cenários comentados. Mariana e Ryan continuam documentais. Veja [execução e cobertura dos testes de Luca](selenium-luca.md).
 
 ## Executar
 
@@ -54,24 +54,24 @@ O relógio de negócio é fixo para que datas e nomes dos downloads sejam reprod
 | Arquivos/casos | Massa inicial | Recursos disponíveis |
 | --- | --- | --- |
 | Luca arquivo 001 (UC001; RF001, RF005 e RF006) | `luca_cadastro` | Cadastro, edição completa/parcial, unicidade, conversão de períodos, datas UTC, substituição de ativos, auditoria, status e exclusão lógica impedida por qualquer OS |
-| Luca arquivo 002 (UC002; RF002 e RF003) | `luca_ordenacao` | R01–R05; cinco colunas ordenáveis nos dois sentidos, exclusão de removidos e paginação; escolher 2 itens por página |
-| Luca arquivo 003 (UC003; RF007) | `luca_filtros`, `luca_datas` | F01–F07 e D01–D05 em massas separadas; busca, interseção de filtros, limites inclusivos e rejeição de intervalos invertidos |
-| Luca arquivo 004 (UC004; RF004) | `luca_detalhes` | V01, V02, V03, P01–P03, O11–O14; próxima execução, ativos elegíveis, OS por previsão decrescente e abertura do ID selecionado |
-| Luca arquivo 005 (UC005; RF008) | `luca_exportacao` | E01–E07; exportação do conjunto filtrado/ordenado completo; relógio 05/11/2026 14:30:45 UTC |
-| Luca arquivo 006 (UC006; RF009) | `luca_individual` | Serviços 901–903 e O91–O94; PDF individual e omissão de relações removidas |
-| Mariana RF007 (UC001) | `mariana_detalhes` | Cadastro, edição, custo e datas, status inicial calculado, cancelamentos, exclusão lógica e impedimento por conta elegível |
-| Mariana RF008 (UC002) | `mariana_consulta` | 12 OS correspondentes (incluindo OS_REFERENCIA), controle e removida; pesquisa por ID, filtros, ordenação, paginação e PDF/CSV |
-| Mariana RF009 (UC003) | `mariana_detalhes` | Detalhes, OS_CONTA, OS_SEM_PAGAMENTOS e OS_RECORRENTE; contas, parcelas em ordem de vencimento/parcela e comprovante aprovado |
-| Mariana RF010 (UC004) | `mariana_detalhes` | Ativos do serviço atual, grupos expansíveis Painel/Inversor, datas opcionais e bloqueio por permissão |
-| Mariana RF011 (UC005) | `mariana_detalhes` | OS_REFERENCIA, OS_ANDAMENTO, OS_CONCLUIDA e OS_CANCELADA; confirmação e matriz de transições documentadas |
-| Mariana RF012 (UC006) | `mariana_detalhes` | PDF por OS, conta e ativos condicionados às permissões, ausência de relações e falha de geração |
-| Mariana RF013 (UC007) | `mariana_indicadores` | 11 OS em cada um dos quatro status; indicadores gerais e páginas de destino independentes dos filtros |
-| Ryan RF014 (UC001) | `ryan_rotina` | Agendador real em thread; início/término, disparos automáticos e evidência de falha |
-| Ryan RF015 (UC002) | `ryan_calculo` | S01 em 23/11 e S02 em 25/11; última OS concluída, periodicidade e fallback documentado |
-| Ryan RF016 (UC003) | `ryan_rotina` | S01 +5 dias, S02 +8, S03 +7, S04 hoje e S05 vencido; relógio ajustável |
-| Ryan RF017 (UC004) | `ryan_duplicidade` | Dois serviços previstos para 23/11; prevenção de repetição na janela configurada |
-| Ryan RF018–RF020 (UC005–UC007) | `ryan_rotina`, `ryan_feed` | Destinatários Gestor Técnico, notificações completas e histórico de envios gerados pela rotina |
-| Ryan RF021–RF023 (UC008–UC010) | `ryan_feed` | A01/A02, leitura por destinatário, atualização automática e links para S01/OS02 |
+| Luca arquivo 001 (UC002; RF002 e RF003) | `luca_ordenacao` | R01–R05; cinco colunas ordenáveis nos dois sentidos, exclusão de removidos e paginação; escolher 2 itens por página |
+| Luca arquivo 001 (UC003; RF007) | `luca_filtros`, `luca_datas` | F01–F07 e D01–D05 em massas separadas; busca, interseção de filtros, limites inclusivos e rejeição de intervalos invertidos |
+| Luca arquivo 002 (UC004; RF004) | `luca_detalhes` | V01, V02, V03, P01–P03, O11–O14; próxima execução, ativos elegíveis, OS por previsão decrescente e abertura do ID selecionado |
+| Luca arquivo 003 (UC005; RF008) | `luca_exportacao` | E01–E07; exportação do conjunto filtrado/ordenado completo; relógio 05/11/2026 14:30:45 UTC |
+| Luca arquivo 004 (UC006; RF009) | `luca_individual` | Serviços 901–903 e O91–O94; PDF individual e omissão de relações removidas |
+| Mariana RF005 (UC001) | `mariana_detalhes` | Cadastro, edição, custo e datas, status inicial calculado, cancelamentos, exclusão lógica e impedimento por conta elegível |
+| Mariana RF006 (UC002) | `mariana_consulta` | 12 OS correspondentes (incluindo OS_REFERENCIA), controle e removida; pesquisa por ID, filtros, ordenação, paginação e PDF/CSV |
+| Mariana RF007 (UC003) | `mariana_detalhes` | Detalhes, OS_CONTA, OS_SEM_PAGAMENTOS e OS_RECORRENTE; contas, parcelas em ordem de vencimento/parcela e comprovante aprovado |
+| Mariana RF008 (UC004) | `mariana_detalhes` | Ativos do serviço atual, grupos expansíveis Painel/Inversor, datas opcionais e bloqueio por permissão |
+| Mariana RF009 (UC005) | `mariana_detalhes` | OS_REFERENCIA, OS_ANDAMENTO, OS_CONCLUIDA e OS_CANCELADA; confirmação e matriz de transições documentadas |
+| Mariana RF010 (UC006) | `mariana_detalhes` | PDF por OS, conta e ativos condicionados às permissões, ausência de relações e falha de geração |
+| Mariana RF011 (UC007) | `mariana_indicadores` | 11 OS em cada um dos quatro status; indicadores gerais e páginas de destino independentes dos filtros |
+| Ryan RF012 (UC001) | `ryan_rotina` | Agendador real em thread; início/término, disparos automáticos e evidência de falha |
+| Ryan RF013 (UC002) | `ryan_calculo` | S01 em 23/11 e S02 em 25/11; última OS concluída, periodicidade e fallback documentado |
+| Ryan RF014 (UC003) | `ryan_rotina` | S01 +5 dias, S02 +8, S03 +7, S04 hoje e S05 vencido; relógio ajustável |
+| Ryan RF015 (UC004) | `ryan_duplicidade` | Dois serviços previstos para 23/11; prevenção de repetição na janela configurada |
+| Ryan RF016–RF018 (UC005–UC007) | `ryan_rotina`, `ryan_feed` | Destinatários Gestor Técnico, notificações completas e histórico de envios gerados pela rotina |
+| Ryan RF019–RF021 (UC008–UC010) | `ryan_feed` | A01/A02, leitura por destinatário, atualização automática e links para S01/OS02 |
 
 `demonstracao` permite explorar os três módulos a partir de dados básicos. `vazio` remove os registros operacionais e mantém usuários, tipos, ativos e prestadores de apoio.
 
@@ -144,7 +144,7 @@ Foram consultados os projetos locais `bvapp-backend` e `bvapp-frontend`, em espe
 
 - Backend: `src/bvapp/scheduler/servico_job.py`, schemas de OS e mapa documental de rotas de serviços.
 - Frontend: `src/components/features/servicos/servicos-section.tsx` e organização dos componentes de OS e alertas, complementados pelas evidências documentais de Ryan.
-- Regras revisadas: os 23 arquivos documentais de [functional_tests](../functional_tests/). As expectativas dos cenários prevalecem quando divergem do código observado; lacunas permanecem identificadas acima.
+- Regras revisadas: os 21 arquivos de cenários de [functional_tests](../functional_tests/). As expectativas dos cenários prevalecem quando divergem do código observado; lacunas permanecem identificadas acima.
 
 Implementação: [seeds.py](../app/seeds.py) contém as massas; [domain.py](../app/domain.py), regras e agendador; [__init__.py](../app/__init__.py), rotas e permissões; [exports.py](../app/exports.py), arquivos; [app.js](../app/static/app.js), interação das telas.
 
