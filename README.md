@@ -4,7 +4,7 @@ Os testes de Luca ficam em [luca/testes](luca/testes/); os cenários documentais
 
 ## Aplicação para a atividade
 
-O projeto inclui uma versão didática local do BVapp, com **Flask e dados fictícios em memória**. Não precisa de Docker nem banco de dados. Os testes de Luca estão automatizados com Selenium e pytest; os de Mariana e Ryan continuam documentais.
+O projeto inclui uma versão didática local do BVapp, com **Flask e dados fictícios**. Os serviços são persistidos em JSON ao iniciar por `run.py`; os demais dados permanecem em memória. Não precisa de Docker nem banco de dados. Os testes de Luca estão automatizados com Selenium e pytest; os demais cenários continuam documentais.
 
 ```powershell
 python -m venv .venv
@@ -12,7 +12,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe run.py
 ```
 
-Abra <http://127.0.0.1:5000> e escolha uma identidade fictícia. Em **Preparar ambiente**, restaure a massa do cenário, ajuste o relógio e as permissões ou prepare falhas controladas. Reiniciar a aplicação restaura os dados iniciais.
+Abra <http://127.0.0.1:5000> e escolha uma identidade fictícia. Em **Preparar ambiente**, restaure a massa do cenário, ajuste o relógio e as permissões ou prepare falhas controladas. O arquivo `dados/servicos.json` mantém serviços entre reinícios; os demais dados voltam à massa inicial. Preparar outra massa altera os dados em memória, e uma operação posterior de escrita em serviços salva a massa corrente no arquivo. Use esse laboratório apenas com dados descartáveis.
 
 A aplicação inclui serviços, ordens de serviço, contas/ativos de apoio, exportações PDF/CSV, alertas automáticos, leitura por destinatário e evidências de auditoria e envio.
 
@@ -47,6 +47,8 @@ Com Python e Chrome instalados:
 O comando **abre o Chrome visível**, inicia uma instância isolada da aplicação em porta livre e prepara os dados de cada caso. Não é necessário executar a aplicação manualmente. O laboratório em `localhost:5000` fica preservado. Na primeira execução, o Selenium Manager pode precisar de internet para obter o driver.
 
 Consulte [execução e cobertura Selenium](docs/selenium-luca.md) para executar um caso, usar Edge, conferir downloads e interpretar evidências de falhas.
+
+O [plano TDD](luca/PLANO_TDD.md) identifica o histórico anterior, as etapas e os resultados da nova persistência. Os [prompts para os integrantes](colaboradores/ORIENTACOES.md) preservam a responsabilidade de cada pessoa pelo próprio módulo.
 
 ## Documentação de Luca
 

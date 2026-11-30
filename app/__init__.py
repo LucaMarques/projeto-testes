@@ -11,9 +11,10 @@ from flask import Flask, jsonify, render_template, request, send_file, session
 from werkzeug.exceptions import HTTPException
 
 from .domain import (DomainError, Store, TRANSITIONS, account_view, assets_for, integer,
-                     order_view, query, record, save_order, save_service, service_view)
+                     order_view, query, record, save_order, service_view)
 from .exports import csv_bytes, date_text, money, order_fields, pdf_bytes, service_fields
 from .seeds import PERMISSIONS, PRESETS
+from .luca_services import save_service
 from .luca_storage import ServiceFile
 
 

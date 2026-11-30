@@ -1,6 +1,8 @@
 # Ambiente didático do BVapp
 
-Aplicação local destinada aos cenários de Luca, Mariana e Ryan. Usa Flask, HTML/CSS/JavaScript e dados em memória. Não exige Docker, PostgreSQL, Redis, Celery, Next.js ou serviços externos. As operações alteram o estado de verdade durante a vida do processo; reiniciar restaura a demonstração. O PDF é um arquivo PDF gerado pelo ReportLab, e o CSV usa UTF-8 com BOM e delimitador `;`.
+Aplicação local destinada aos cenários de Luca, Mariana e Ryan. Usa Flask e HTML/CSS/JavaScript. Ao iniciar por `run.py`, os serviços são persistidos em `dados/servicos.json`; os demais dados ficam em memória e voltam à demonstração ao reiniciar. Não exige Docker, PostgreSQL, Redis, Celery, Next.js ou serviços externos. O PDF é gerado pelo ReportLab, e o CSV usa UTF-8 com BOM e delimitador `;`.
+
+O laboratório altera a massa em memória: uma operação de escrita posterior em serviços grava a massa corrente no JSON. A persistência abrange apenas serviços; configurações, auditoria e dados dos demais módulos não são persistidos. A suíte de Luca cria instâncias isoladas sem arquivo persistente, exceto no teste específico que usa um arquivo temporário.
 
 Esta aplicação é uma adaptação para a atividade, não uma execução do BVapp de produção. Os quatro arquivos de Luca em [functional_tests](../functional_tests/) possuem testes Selenium executáveis, preservando os cenários comentados. Mariana e Ryan continuam documentais. Veja [execução e cobertura dos testes de Luca](selenium-luca.md).
 
