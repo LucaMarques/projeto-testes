@@ -30,7 +30,7 @@ def test_crud_de_servicos_sobrevive_ao_reinicio(tmp_path, monkeypatch):
 
     terceira = session(create_app())
     assert terceira.get('/api/v1/servicos/' + ident).get_json()['descricao'] == 'Revisão atualizada'
-    assert terceira.delete('/api/v1/servicos/' + ident).status_code == 200
+    assert terceira.delete('/api/v1/servicos/' + ident, json={}).status_code == 200
 
     quarta = session(create_app())
     assert quarta.get('/api/v1/servicos/' + ident).status_code == 404

@@ -14,6 +14,7 @@ from .domain import (DomainError, Store, TRANSITIONS, account_view, assets_for, 
                      order_view, query, record, save_order, save_service, service_view)
 from .exports import csv_bytes, date_text, money, order_fields, pdf_bytes, service_fields
 from .seeds import PERMISSIONS, PRESETS
+from .luca_storage import ServiceFile
 
 
 def create_app():
@@ -21,6 +22,12 @@ def create_app():
     app.config.update(SECRET_KEY=os.environ.get("LAB_SECRET_KEY") or secrets.token_hex(32),
                       MAX_CONTENT_LENGTH=2*1024*1024, SESSION_COOKIE_SAMESITE="Strict")
     store = Store()
+    storage_path = os.environ.get("BVAPP_SERVICOS_JSON")
+    service_file = ServiceFile(storage_path) if storage_path else None
+    if service_file:
+        saved_services = service_file.load()
+        if saved_services is not None:
+            store.data["servicos"] = saved_services
     app.extensions["lab_store"] = store
     atexit.register(store.stop.set)
 
@@ -59,6 +66,18 @@ def create_app():
             with store.lock:
                 return fn(*args, **kwargs)
         return wrapped
+
+    def persist_service_change(action):
+        if not service_file:
+            return action()
+        before = deepcopy(store.data)
+        try:
+            result = action()
+            service_file.save(store.data["servicos"])
+            return result
+        except Exception:
+            store.data = before
+            raise
 
     @app.before_request
     def local_lab_only():
@@ -129,7 +148,7 @@ def create_app():
         if request.method == "POST":
             require("SERVICO_ADICIONAR")
             fault("servicos.criar")
-            return save_service(store.data, body(), user()["id"]), 201
+            return persist_service_change(lambda: save_service(store.data, body(), user()["id"])), 201
         require("SERVICO_LISTAR")
         fault("servicos.listar")
         return listing("servicos")
@@ -158,11 +177,13 @@ def create_app():
             payload = body()
             if request.method == "PATCH":
                 payload = {"status": payload.get("status")}
-            return save_service(store.data, payload, user()["id"], id)
+            return persist_service_change(lambda: save_service(store.data, payload, user()["id"], id))
         if any(o["servico_id"] == id for o in store.data["ordens"].values()):
             raise DomainError("Existe Ordem de Serviço vinculada; a exclusão está bloqueada.", 409)
-        row["deletado"] = True
-        return {"ok": True}
+        def remove():
+            row["deletado"] = True
+            return {"ok": True}
+        return persist_service_change(remove)
 
     @app.get("/api/v1/servicos/<id>/ativos")
     @app.get("/api/v1/servicos/<id>/ordens-servico")
