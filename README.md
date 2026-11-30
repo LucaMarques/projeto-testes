@@ -114,14 +114,21 @@ originais **RF03001 a RF03009** permanecem registrados na documentação do mód
 
 | Identificador local | Caso original | Arquivo de teste |
 | --- | --- | --- |
-| RF022 | UC001 | [Manter Tipo de Serviço](functional_tests/test_rf022_manter_tipo_servico.py) |
-| RF023 | UC002 | [Consultar, pesquisar e exportar Tipos de Serviço](functional_tests/test_rf023_consultar_pesquisar_exportar_tipos_servico.py) |
-| RF024 | UC003 | [Visualizar e exportar Tipo de Serviço](functional_tests/test_rf024_visualizar_exportar_tipo_servico.py) |
-| RF025 | UC004 | [Alterar status de Tipo de Serviço](functional_tests/test_rf025_alterar_status_tipo_servico.py) |
+| RF022 | UC001 | [Manter Tipo de Serviço](thatyane/testes/test_rf022_manter_tipo_servico.py) |
+| RF023 | UC002 | [Consultar, pesquisar e exportar Tipos de Serviço](thatyane/testes/test_rf023_consultar_pesquisar_exportar_tipos_servico.py) |
+| RF024 | UC003 | [Visualizar e exportar Tipo de Serviço](thatyane/testes/test_rf024_visualizar_exportar_tipo_servico.py) |
+| RF025 | UC004 | [Alterar status de Tipo de Serviço](thatyane/testes/test_rf025_alterar_status_tipo_servico.py) |
+
+### Executar os testes de Thatyane
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -m thatyane -v
+```
 
 ## Documentação de Thatyane
 
 - [Apresentação e responsabilidade](thatyane/README.md)
+- [Plano TDD](thatyane/PLANO_TDD.md)
 - [Cenários funcionais](thatyane/cenarios.md)
 - [Requisitos funcionais](thatyane/requisitos/requisitos-funcionais.md)
 - [Rastreabilidade](thatyane/docs/rastreabilidade.md)
