@@ -52,6 +52,20 @@
 # Essas quantidades são dados de teste, não limites da funcionalidade.
 # '''
 # 
+# Infraestrutura e preparação compartilhadas pelos fluxos abaixo.
+import pytest
+import re
+
+from selenium.webdriver.common.by import By
+from functional_tests.support import pdf_text, csv_rows
+
+
+@pytest.fixture
+def ordem_servico(ui, lab):
+    lab.reset("mariana_consulta")
+    ui.driver.get(ui.base_url + "/ordens-servico")
+    ui.wait_list()
+    return ui
 # 
 # # [FP] - FLUXO PRINCIPAL
 # # ---------------------------------------------------------------
@@ -160,6 +174,71 @@
 # 
 # # 44. O ator verifica o nome do arquivo no padrão: ordens_servico_AAAAMMDD_HHmmss.csv. [P1]
 # 
+@pytest.mark.cenario("UC002", "FP")
+def test_pesquisar_ordem_servico(ordem_servico):
+    ui = ordem_servico
+    ui.search("OS_REFERENCIA")
+    assert ui.ids() == ["OS_REFERENCIA"]
+    ui.search("")
+    assert len(ui.ids()) == 10
+    assert ui.text('[data-testid="total-registros"]') == "13 registros"
+
+@pytest.mark.cenario("UC002", "RN5")
+@pytest.mark.parametrize("termo", ["OS_REFERENCIA", "os_referencia", "  OS_REFERENCIA  ","REFERENCIA"])
+def test_pesquisa_identificador(ordem_servico, termo):
+    ui = ordem_servico
+    ui.search(termo)
+    assert ui.ids() == ["OS_REFERENCIA"]
+
+
+@pytest.mark.cenario("UC002", "FP")
+@pytest.mark.parametrize("formato", ["pdf", "csv"])
+def test_exportar_ordens_servico(ordem_servico, lab, formato):
+    ui = ordem_servico
+    antes = lab.state()
+    ui.filters(
+        status="Aberta", servico_id="S01", prestador_id="P01", ativo_id="A01",
+        data_abertura_inicio="2026-11-02", data_abertura_fim="2026-11-04",
+        data_prevista_inicio="2026-11-05", data_prevista_fim="2026-11-07",
+    )
+    esperados = {"OS_REFERENCIA", *[f"OS{i:03}" for i in range(1, 12)]}
+    assert set(ui.all_ids()) == esperados
+    ui.search("")
+    assert len(ui.ids()) == 10
+    arquivo = ui.download(formato)
+    assert arquivo.exists()
+    assert re.fullmatch(rf"ordens_servico_\d{{8}}_\d{{6}}\.{formato}", arquivo.name)
+    assert ui.text('#notice[data-error="false"]') == "Arquivo gerado com sucesso!"
+    if formato == "pdf":
+        conteudo = pdf_text(arquivo)
+        for os_id in esperados:
+            assert os_id in conteudo
+        assert "OS_CONTROLE" not in conteudo
+        assert "OS_REMOVIDA" not in conteudo
+        for valor in ("Limpeza de painéis", "02/11/2026", "05/11/2026", "150,00", "Aberta"):
+            assert valor in conteudo
+    else:
+        registros = csv_rows(arquivo)
+        assert len(registros) == 12
+        conteudo = str(registros)
+        for os_id in esperados:
+            assert os_id in conteudo
+        assert "OS_CONTROLE" not in conteudo
+        assert "OS_REMOVIDA" not in conteudo
+        assert set(registros[0]) == {
+            "ID", "Serviço", "Prestador", "Abertura", "Prevista", "Conclusão",
+            "Custo", "Status", "Descrição", "Solicitante",
+        }
+        referencia = next(registro for registro in registros if registro["ID"] == "OS_REFERENCIA")
+        assert referencia["Serviço"] == "Limpeza de painéis"
+        assert referencia["Abertura"] == "02/11/2026"
+        assert referencia["Prevista"] == "05/11/2026"
+        assert referencia["Status"] == "Aberta"
+        assert referencia["Descrição"] == "Limpeza programada dos painéis do bloco A"
+    depois = lab.state()
+    assert depois["ordens"] == antes["ordens"]
+
+
 # 
 # # [A1] - PESQUISA SEM CORRESPONDÊNCIA
 # # ---------------------------------------------------------------
@@ -174,6 +253,22 @@
 # 
 # # 5. O sistema remove somente a condição textual, mantendo os filtros e a ordenação selecionados.
 # 
+@pytest.mark.cenario("UC002", "A1")
+def test_pesquisa_sem_correspondencia(ordem_servico):
+    ui = ordem_servico
+
+    ui.filters (status="Aberta")
+
+    ui.search("OS_INEXISTENTE")
+
+    assert ui.ids() == []
+
+    assert ui.text("#list-content .empty") == ("Nenhuma Ordem de Serviço encontrada.")
+
+    ui.search("")
+
+    assert ui.text('[data-testid="total-registros"]') == "12 registros"
+
 # 
 # # [A2] - INFORMAR SOMENTE UM LIMITE DO PERÍODO
 # # ---------------------------------------------------------------
@@ -192,6 +287,16 @@
 # 
 # # 7. Os demais filtros preenchidos continuam compondo a consulta.
 # 
+@pytest.mark.cenario("UC002", "A2")
+@pytest.mark.parametrize("campo", ["data_abertura", "data_prevista"])
+def test_filtro_com_apenas_um_limite(ordem_servico, campo):
+    ui = ordem_servico
+    data = "2026-11-02" if campo == "data_abertura" else "2026-11-05"
+    ui.filters(status="Aberta", **{campo + "_inicio": data})
+    assert len(ui.all_ids()) == 12
+    ui.filters(**{campo + "_inicio": "", campo + "_fim": data})
+    assert len(ui.all_ids()) == 12
+
 # 
 # # [A3] - INFORMAR UM PERÍODO INVÁLIDO
 # # ---------------------------------------------------------------
@@ -206,6 +311,18 @@
 # 
 # # 5. O sistema valida o período e atualiza a consulta.
 # 
+@pytest.mark.cenario("UC002", "A3")
+@pytest.mark.parametrize("campo", ["data_abertura", "data_prevista"])
+def test_periodo_invalido(ordem_servico, campo):
+    ui = ordem_servico
+    ui.filters(error=True, status="Aberta", **{campo + "_inicio": "2026-11-07", campo + "_fim": "2026-11-02"})
+    assert "a data inicial não pode ser posterior à data final." in ui.text("#list-content .error")
+    ui.fill(f'#filter-form [name="{campo}_inicio"]', "2026-11-02")
+    ui.fill(f'#filter-form [name="{campo}_fim"]', "2026-11-07")
+    ui.click('#filter-form button[type=submit]')
+    ui.wait_list()
+    assert len(ui.all_ids()) == 12
+
 # 
 # # [A4] - ALTERNAR A ORDENAÇÃO
 # # ---------------------------------------------------------------
@@ -226,6 +343,27 @@
 # 
 # # 8. O ator compara o conjunto completo de resultados, verificando que a ordenação não foi aplicada apenas aos registros da página visível.
 # 
+@pytest.mark.cenario("UC002", "A4")
+def test_alternar_ordenacao(ordem_servico):
+    ui = ordem_servico
+
+    ui.filters(status="Aberta")
+
+    ui.sort("id", "asc")
+
+    ids_crescente = ui.all_ids()
+
+    assert len(ids_crescente) == 12
+    assert ids_crescente == sorted(ids_crescente)
+
+    ui.search("")
+
+    ui.sort("id", "desc")
+
+    ids_decrescente = ui.all_ids()
+
+    assert ids_decrescente == sorted(ids_crescente, reverse=True)
+
 # 
 # # [A5] - NAVEGAR ENTRE AS PÁGINAS
 # # ---------------------------------------------------------------
@@ -242,7 +380,39 @@
 # 
 # # 6. O sistema retorna à primeira página dos resultados.
 # 
-# 
+@pytest.mark.cenario("UC002", "A5")
+def test_paginacao_ordens_servico(ordem_servico):
+    ui = ordem_servico
+
+    ui.filters(status="Aberta")
+
+    primeira_pagina = ui.ids()
+
+    assert len(primeira_pagina) == 10
+
+    ui.next_page()
+
+    segunda_pagina = ui.ids()
+
+    assert len(segunda_pagina) == 2
+    assert not (set(primeira_pagina) & set(segunda_pagina))
+
+    ui.list_action(
+        lambda: ui.click(
+            '.pagination button[data-action="page"]:first-of-type'
+        )
+    )
+
+    assert ui.ids() == primeira_pagina
+
+    ui.next_page()
+
+    ui.page_size(20)
+
+    assert len(ui.ids()) == 12
+    assert set(ui.ids()) == (set(primeira_pagina) | set(segunda_pagina))
+    assert "Página 1 de 1" in ui.text(".pagination")
+
 # # [A6] - LIMPAR OS FILTROS DO PAINEL
 # # ---------------------------------------------------------------
 # 
@@ -256,6 +426,28 @@
 # 
 # # 5. O sistema apresenta a primeira página dos resultados correspondentes à pesquisa que permaneceu aplicada.
 # 
+@pytest.mark.cenario("UC002", "A6")
+def test_limpar_filtros(ordem_servico):
+    ui = ordem_servico
+
+    ui.filters(status="Aberta")
+
+    ui.page_size(20)
+    ui.sort("id", "desc")
+    ui.search("OS_REFERENCIA")
+    ui.clear_filters()
+
+    assert ui.ids() == ["OS_REFERENCIA"]
+    assert ui.driver.find_element(By.ID, "busca").get_attribute("value") == "OS_REFERENCIA"
+    assert ui.driver.find_element(By.ID, "page-size").get_attribute("value") == "20"
+
+    cabecalho = ui.driver.find_element(By.CSS_SELECTOR, 'th button[data-key="id"]').find_element(By.XPATH, "..")
+    assert cabecalho.get_attribute("aria-sort") == "descending"
+
+    ui.search("")
+
+    assert ui.text('[data-testid="total-registros"]') == "13 registros"
+
 # 
 # # [A7] - CONSULTAR OU EXPORTAR SEM AUTORIZAÇÃO
 # # ---------------------------------------------------------------
@@ -264,6 +456,15 @@
 # 
 # # 2. O sistema bloqueia a operação e não apresenta nem gera os dados solicitados.
 # 
+@pytest.mark.cenario("UC002", "A7")
+def test_consulta_e_exportacao_sem_autenticacao(ordem_servico):
+    ui = ordem_servico
+    ui.request("/api/session", "DELETE", {})
+    for caminho in ("/api/v1/ordens_servico/paginacao", "/api/v1/ordens_servico/exportar/pdf"):
+        resposta = ui.request(caminho)
+        assert resposta["status"] == 401
+        assert "OS_REFERENCIA" not in resposta["body"]
+
 # 
 # # [A8] - FORMATO NÃO SUPORTADO
 # # ---------------------------------------------------------------
@@ -274,6 +475,12 @@
 # 
 # # 3. O sistema não disponibiliza um arquivo como se a operação tivesse sido concluída com sucesso.
 # 
+@pytest.mark.cenario("UC002", "A8")
+def test_formato_nao_suportado(ordem_servico):
+    resposta = ordem_servico.request("/api/v1/ordens_servico/exportar/xlsx")
+    assert resposta["status"] == 400
+    assert "Formato não suportado" in resposta["json"]["error"]
+
 # 
 # # [A9] - FALHA NA GERAÇÃO DO ARQUIVO
 # # ---------------------------------------------------------------
@@ -286,6 +493,28 @@
 # 
 # # 4. O sistema não disponibiliza arquivo inválido nem apresenta a mensagem de sucesso.
 # 
+@pytest.mark.cenario("UC002", "A9")
+@pytest.mark.parametrize("formato", ["pdf", "csv"])
+def test_falha_exportacao(ordem_servico, lab, formato):
+    ui = ordem_servico
+
+    antes = lab.state()
+
+    lab.fault("ordens.exportar")
+
+    arquivo = ui.download(formato, error=True)
+
+    assert arquivo is None
+
+    assert "Não foi possível concluir a operação" in (
+        ui.text('#notice[data-error="true"]')
+    )
+
+    ui.gone("#busy[open]")
+
+    depois = lab.state()
+
+    assert depois["ordens"] == antes["ordens"]
 # 
 # # [A10] - EXPORTAR CONSULTA SEM RESULTADOS
 # # ---------------------------------------------------------------
@@ -298,6 +527,22 @@
 # 
 # # 4. O sistema encerra o carregamento e não gera o arquivo.
 # 
+@pytest.mark.cenario("UC002", "A10")
+@pytest.mark.parametrize("formato", ["pdf", "csv"])
+def test_exportar_sem_resultados(ordem_servico, formato):
+    ui = ordem_servico
+
+    ui.search("OS_INEXISTENTE")
+
+    assert ui.ids() == []
+
+    arquivo = ui.download(formato, error=True)
+
+    assert arquivo is None
+
+    assert "Não há dados disponíveis para exportação" in (ui.text('#notice[data-error="true"]'))
+
+    ui.gone("#busy[open]")
 # 
 # # [A11] - FALHA AO CARREGAR A CONSULTA
 # # ---------------------------------------------------------------
@@ -308,6 +553,16 @@
 # 
 # # 3. O sistema distingue essa falha da ausência de resultados, sem apresentá-la como uma consulta válida sem registros.
 # 
+@pytest.mark.cenario("UC002", "A11")
+def test_falha_consulta_ordens(ordem_servico, lab):
+    ui = ordem_servico
+
+    lab.fault("ordens.listar")
+
+    ui.search("OS_REFERENCIA", error=True)
+
+    assert "Não foi possível concluir a operação" in (ui.text("#list-content .error"))
+    assert not ui.driver.find_elements(By.CSS_SELECTOR,"#list-content .empty")
 # 
 # # [RN1] - COMBINAÇÃO DAS CONDIÇÕES
 # # ---------------------------------------------------------------
