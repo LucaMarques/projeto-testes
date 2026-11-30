@@ -1,6 +1,6 @@
 # Cenários de testes funcionais
 
-Este diretório contém sete cenários documentais do módulo de Gestão de Ordens de Serviço do BVapp. Os arquivos usam a extensão `.py`, mas descrevem fluxos e regras de negócio em vez de executar testes automatizados.
+Este diretório contém sete cenários do módulo de Gestão de Ordens de Serviço do BVapp. UC001, UC005, UC006 e UC007 já têm testes Selenium nos arquivos `.py`; os demais permanecem como especificação comentada.
 
 ## Casos contemplados
 

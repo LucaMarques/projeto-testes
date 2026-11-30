@@ -34,6 +34,16 @@
 # - Data de conclusão: não informada.
 # '''
 # 
+# Infraestrutura e preparação compartilhadas pelos fluxos abaixo.
+import pytest
+from selenium.webdriver.common.by import By
+
+@pytest.fixture
+def ordem_servico(ui, lab):
+    lab.reset("mariana_detalhes")
+    ui.driver.get(ui.base_url + "/ordens-servico")
+    ui.wait_list()
+    return ui
 # 
 # # [FP] - FLUXO PRINCIPAL
 # # ---------------------------------------------------------------
@@ -66,6 +76,56 @@
 # 
 # # 8. O sistema encerra a visualização e preserva a página, a busca, os filtros e a ordenação da listagem.
 # 
+@pytest.mark.cenario("UC003", "FP")
+def test_visualizar_detalhes_os(ordem_servico, lab):
+    ui = ordem_servico
+    os_id = "OS_REFERENCIA"
+
+    antes = lab.state()
+
+    ui.search(os_id)
+
+    ids_antes = ui.ids()
+    url_antes = ui.driver.current_url
+
+    ui.detail(os_id)
+
+    aba = ui.driver.find_element(By.CSS_SELECTOR,'#details [data-tab="details"]')
+
+    assert "active" in aba.get_attribute("class")
+
+    detalhes = ui.details()
+
+    assert detalhes["Identificador"] == os_id
+    assert detalhes["Status"] == "Aberta"
+    assert detalhes["Serviço"] == "Limpeza de painéis"
+    assert detalhes["Descrição"] == ("Limpeza programada dos painéis do bloco A")
+    assert detalhes["Custo"] == "R$ 150,00"
+    assert detalhes["Periodicidade"] == "Pontual"
+    assert detalhes["Prestador"] == "Solar Manutenção"
+    assert detalhes["CPF/CNPJ"] == "00.000.000/0001-00"
+    assert detalhes["Telefone"] == "(83) 0000-0000"
+    assert detalhes["Solicitante"] == "Gestora Ana"
+    assert detalhes["E-mail"] == "g01@exemplo.test"
+    assert detalhes["Abertura"] == "02/11/2026"
+    assert detalhes["Prevista"] == "05/11/2026"
+    assert detalhes["Conclusão"] == "Não informada"
+
+    ui.detail_tab("account")
+
+    assert ui.text("#detail-body .empty") == ("Nenhuma conta associada.")
+
+    ui.click('[data-action="close-detail"]')
+    ui.gone("#details[open]")
+
+    assert ui.ids() == ids_antes
+    assert ui.driver.current_url == url_antes
+
+    depois = lab.state()
+
+    for tabela in ["ordens", "contas", "pagamentos"]:
+        assert depois[tabela] == antes[tabela]
+
 # 
 # # [A1] - CONSULTAR CONTA ASSOCIADA E PAGAMENTOS
 # # ---------------------------------------------------------------
@@ -102,6 +162,91 @@
 # 
 # # 9. A consulta da indicação de comprovante não pressupõe uma ação de anexar ou abrir o arquivo dentro da OS. [RN2]
 # 
+@pytest.mark.cenario("UC003", "A1")
+def test_consultar_conta_pagamentos(ordem_servico, lab):
+    ui = ordem_servico
+
+    antes = lab.state()
+
+    ui.search("OS_CONTA")
+    ui.detail("OS_CONTA")
+    ui.detail_tab("account")
+
+    conta = ui.details()
+
+    assert conta["Nome"] == "Manutenção solar"
+    assert conta["Descrição"] == "Serviço contratado"
+    assert conta["Valor total"] == "R$ 150,00"
+    assert conta["Status"] == "Pendente"
+    assert conta["Tipo"] == "Despesa"
+    assert conta["Lançamento"] == "01/11/2026"
+    assert conta["Parcelas pagas"] == "1 / 3"
+    assert conta["Recorrência"] == "Não recorrente"
+
+    linhas = ui.driver.find_elements(By.CSS_SELECTOR,"#detail-body table tbody tr")
+
+    assert len(linhas) == 3
+
+    pagamentos = [
+        [
+            coluna.text
+            for coluna in linha.find_elements(By.TAG_NAME, "td")
+        ]
+        for linha in linhas
+    ]
+
+    assert [p[0] for p in pagamentos] == ["1", "2", "3"]
+
+    assert pagamentos[0] == [
+        "1",
+        "R$ 50,00",
+        "05/11/2026",
+        "Pago",
+        "04/11/2026",
+        "Aprovado"
+    ]
+
+    assert pagamentos[1] == [
+        "2",
+        "R$ 50,00",
+        "05/11/2026",
+        "Pendente",
+        "Não informado",
+        "Não disponível"
+    ]
+
+    assert pagamentos[2] == [
+        "3",
+        "R$ 50,00",
+        "10/11/2026",
+        "Pendente",
+        "Não informado",
+        "Não disponível"
+    ]
+
+    depois = lab.state()
+
+    for tabela in ["ordens", "contas", "pagamentos"]:
+        assert depois[tabela] == antes[tabela]
+
+@pytest.mark.cenario("UC003", "A1")
+def test_conta_recorrente(ordem_servico, lab):
+    ui = ordem_servico
+
+    def preparar(dados):
+        dados["contas"]["C01"]["recorrente"] = True
+        dados["contas"]["C01"]["intervalo"] = 30
+
+    lab.prepare(preparar)
+
+    ui.search("OS_CONTA")
+    ui.detail("OS_CONTA")
+    ui.detail_tab("account")
+
+    conta = ui.details()
+
+    assert conta["Recorrência"] == "30 dias"
+
 # 
 # # [A2] - CONTA SEM PAGAMENTOS
 # # ---------------------------------------------------------------
@@ -112,6 +257,24 @@
 # 
 # # 3. O sistema apresenta os dados da conta e informa: "Nenhum pagamento encontrado."
 # 
+@pytest.mark.cenario("UC003", "A2")
+def test_conta_sem_pagamentos(ordem_servico):
+    ui = ordem_servico
+
+    ui.search("OS_SEM_PAGAMENTOS")
+    ui.detail("OS_SEM_PAGAMENTOS")
+    ui.detail_tab("account")
+
+    conta = ui.details()
+
+    assert conta["Nome"] == "Manutenção solar"
+    assert conta["Valor total"] == "R$ 150,00"
+    assert conta["Parcelas pagas"] == "0 / 0"
+
+    assert ui.text("#detail-body .empty") == ("Nenhum pagamento encontrado.")
+
+    assert not ui.driver.find_elements(By.CSS_SELECTOR,"#detail-body table")
+
 # 
 # # [A3] - USUÁRIO SEM PERMISSÃO PARA CONSULTAR A CONTA
 # # ---------------------------------------------------------------
@@ -124,6 +287,28 @@
 # 
 # # 4. A permissão de visualizar a OS não substitui a permissão necessária para consultar a conta.
 # 
+@pytest.mark.cenario("UC003", "A3")
+def test_conta_sem_permissao(ordem_servico, lab):
+    ui = ordem_servico
+
+    def preparar(dados):
+        dados["users"]["G01"]["permissoes"].remove("CONTA_VISUALIZAR")
+
+    lab.prepare(preparar)
+
+    ui.search("OS_CONTA")
+    ui.detail("OS_CONTA")
+
+    detalhes = ui.details()
+
+    assert detalhes["Identificador"] == "OS_CONTA"
+
+    ui.detail_tab("account")
+
+    assert ui.text("#detail-body .error") == ("Sem permissão para esta operação.")
+    assert not ui.driver.find_elements(By.CSS_SELECTOR,"#detail-body dl")
+    assert not ui.driver.find_elements(By.CSS_SELECTOR,"#detail-body table")
+
 # 
 # # [A4] - CARREGAMENTO E FALHA NA CONSULTA
 # # ---------------------------------------------------------------
@@ -136,6 +321,43 @@
 # 
 # # 4. O sistema não apresenta a falha como se não existissem registros.
 # 
+@pytest.mark.cenario("UC003", "A4")
+@pytest.mark.parametrize("operacao", ["ordens.detalhe","ordens.conta"])
+def test_falha_consulta_detalhes_conta(ordem_servico, lab, operacao):
+    ui = ordem_servico
+    ui.search("OS_CONTA")
+    def preparar(dados):
+        dados["config"]["delay_ms"] = 2000
+
+    lab.prepare(preparar)
+
+    antes = lab.state()
+
+    if operacao == "ordens.detalhe":
+        lab.fault(operacao)
+        ui.row_action("OS_CONTA", "detail")
+
+    else:
+        ui.detail("OS_CONTA")
+        lab.fault(operacao)
+        ui.click('#details [data-tab="account"]')
+
+    assert ui.text("#detail-body .loading") == ("Carregando dados…")
+
+    ui.wait_detail()
+
+    assert "Não foi possível concluir a operação" in (
+        ui.text("#detail-body .error")
+    )
+    assert not ui.driver.find_elements(By.CSS_SELECTOR,"#detail-body .empty")
+    assert not ui.driver.find_elements(By.CSS_SELECTOR, "#detail-body dl")
+    assert not ui.driver.find_elements(By.CSS_SELECTOR, "#detail-body table")
+
+    depois = lab.state()
+
+    for tabela in ["ordens", "contas", "pagamentos"]:
+        assert depois[tabela] == antes[tabela]
+
 # 
 # # [A5] - SERVIÇO COM PERIODICIDADE POSITIVA
 # # ---------------------------------------------------------------
@@ -144,6 +366,20 @@
 # 
 # # 2. O sistema apresenta a recorrência em dias, correspondente ao valor 30, em vez de apresentar "Pontual".
 # 
+@pytest.mark.cenario("UC003", "A5")
+def test_os_servico_recorrente(ordem_servico):
+    ui = ordem_servico
+
+    ui.search("OS_RECORRENTE")
+    ui.detail("OS_RECORRENTE")
+
+    detalhes = ui.details()
+
+    assert detalhes["Identificador"] == "OS_RECORRENTE"
+    assert detalhes["Serviço"] == "Inspeção recorrente"
+    assert detalhes["Periodicidade"] == "30 dias"
+    assert detalhes["Periodicidade"] != "Pontual"
+    
 # 
 # # [RN1] - FORMATAÇÃO E DADOS OPCIONAIS
 # # ---------------------------------------------------------------
