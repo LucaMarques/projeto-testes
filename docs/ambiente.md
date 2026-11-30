@@ -4,7 +4,7 @@ Aplicação local destinada aos cenários de Luca, Mariana e Ryan. Usa Flask e H
 
 O laboratório altera a massa em memória: uma operação de escrita posterior em serviços grava a massa corrente no JSON. A persistência abrange apenas serviços; configurações, auditoria e dados dos demais módulos não são persistidos. A suíte de Luca cria instâncias isoladas sem arquivo persistente, exceto no teste específico que usa um arquivo temporário.
 
-Esta aplicação é uma adaptação para a atividade, não uma execução do BVapp de produção. Os quatro arquivos de Luca em [functional_tests](../functional_tests/) possuem testes Selenium executáveis, preservando os cenários comentados. Mariana e Ryan continuam documentais. Veja [execução e cobertura dos testes de Luca](selenium-luca.md).
+Esta aplicação é uma adaptação para a atividade, não uma execução do BVapp de produção. Os quatro arquivos de Luca em [luca/testes](../luca/testes/) possuem testes Selenium executáveis, preservando os cenários comentados. Mariana também possui testes executáveis; os cenários de Ryan e Thatyane são documentais. Veja [execução e cobertura dos testes de Luca](selenium-luca.md).
 
 ## Executar
 

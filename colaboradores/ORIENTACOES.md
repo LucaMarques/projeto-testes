@@ -1,6 +1,6 @@
 # Trabalho dos integrantes
 
-Os cenários já entregues de Mariana, Ryan e Thatyane permanecem em `functional_tests/` e em suas respectivas pastas de documentação. A versão integral anterior às mudanças de Luca também está preservada no commit `3e36328`. Esses arquivos servem como referência; sua presença não significa que seus testes tenham sido automatizados nem que tenham seguido TDD.
+Os cenários já entregues de Mariana, Ryan e Thatyane permanecem em `functional_tests/` e em suas respectivas pastas de documentação. Mariana também adicionou testes automatizados. A [cópia de referência](referencia/README.md) preserva a versão remota integrada, e a versão anterior às mudanças de Luca permanece no commit `3e36328`. A existência desses arquivos não comprova um ciclo TDD nem uma execução bem-sucedida.
 
 Cada integrante deve criar sua própria branch, revisar suas especificações e usar os prompts abaixo como ponto de partida. Não atribua a outra pessoa commits criados por você nem registre falhas artificiais como se fossem desenvolvimento original. Revise o trabalho gerado e os requisitos da disciplina antes da entrega.
 

@@ -16,7 +16,7 @@ from werkzeug.serving import make_server
 
 from functional_tests.support import Lab, ServicesPage
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parent
 
 
 def pytest_addoption(parser):

@@ -12,3 +12,5 @@ Execuções em Windows, em 30/11/2026, com Python 3.15.2, pytest 9.2.0 e ambient
 | Validação após refatoração | `.\.venv\Scripts\python.exe -m pytest luca/testes --headless -q -x -p no:cacheprovider --basetemp=.cache/pytest-tdd-luca --junitxml=luca/testes/resultados/refatoracao.xml` | 172 passaram; ver [relatório JUnit](refatoracao.xml). |
 
 Os testes unitários do armazenamento foram acrescentados após a implementação, como validação adicional. Não representam um ciclo RED anterior e não devem ser apresentados como tal.
+
+Após a integração dos commits remotos de Mariana, a infraestrutura de testes foi movida para a raiz do projeto. A coleta com `pytest -m mariana --collect-only -q -p no:cacheprovider` identificou 61 testes dela, sem executá-los; os quatro testes de persistência e armazenamento de Luca passaram novamente. A execução Selenium completa de 172 testes ocorreu antes dessa integração e da mudança de localização da infraestrutura.

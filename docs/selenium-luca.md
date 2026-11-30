@@ -59,7 +59,7 @@ O UC007 de negativas de acesso é referenciado pelos documentos, mas não há ar
 
 ## Preparação e evidências
 
-- [conftest.py](../luca/testes/conftest.py) inicia a aplicação e o navegador, cria uma pasta por caso, faz login pela interface e coleta evidências de falha.
+- [conftest.py](../conftest.py) inicia a aplicação e o navegador, cria uma pasta por caso, faz login pela interface e coleta evidências de falha.
 - [support.py](../functional_tests/support.py) contém operações de tela, esperas explícitas, preparação via laboratório e leitura de PDF/CSV. As expectativas ficam nos testes; não são calculadas usando as regras da aplicação.
 - O laboratório prepara massas e falhas e permite conferir dados persistidos/auditoria sem inventar uma tela de negócio. Alterações testadas normalmente são feitas pela interface.
 - Casos que exigem campos **omitidos ou nulos**, IDs que a interface não oferece, atualização parcial ou parâmetros técnicos inválidos usam `fetch` pelo WebDriver com a sessão real do navegador. Isso é separado dos fluxos de formulário, que usam cliques e preenchimento Selenium.
