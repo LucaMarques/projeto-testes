@@ -1,4 +1,3 @@
-# '''
 # UC007 - Consultar indicadores e acessar listagens pela Gestão rápida
 # 
 # Objetivo: Permitir que o usuário consulte as quantidades de OS por status e, ao selecionar "Ver listagem", seja direcionado
@@ -27,12 +26,41 @@
 # - A preparação contém exatamente 11 OS não removidas em cada status dos indicadores.
 # - Existem registros removidos para conferir sua exclusão das contagens e das listagens.
 # - As datas dos registros são conhecidas.
-# - Os dados são planejados para documentação, sem execução de testes.
 # 
 # Dados planejados:
 # - Data de referência: 01/11/2026, às 12:00 UTC.
 # - Contagens iniciais: Abertas 11; Em andamento 11; Concluídas 11; Atrasadas 11.
-# '''
+#
+# Infraestrutura e preparação compartilhadas pelos fluxos abaixo.
+import pytest
+from selenium.webdriver.common.by import By
+from functional_tests.support import assert_no_internal_error
+
+pytestmark = pytest.mark.mariana
+
+STATUS = [
+    ("abertas", "Aberta", "AB"),
+    ("em-andamento", "Em andamento", "AN"),
+    ("concluidas", "Concluída", "CO"),
+    ("atrasadas", "Atrasada", "AT"),
+]
+
+
+@pytest.fixture
+def gestao(ui, lab):
+    lab.reset("mariana_indicadores")
+    ui.driver.get(ui.base_url + "/ordens-servico")
+    ui.wait_list()
+    ui.wait_visible('#stats [data-testid="indicador-abertas"]')
+    return ui
+
+
+def card(ui, slug):
+    return ui.wait_visible(f'#stats [data-testid="indicador-{slug}"]')
+
+
+def contagem(ui, slug):
+    return card(ui, slug).find_element(By.TAG_NAME, "strong").text
 # 
 # 
 # # [FP] - FLUXO PRINCIPAL
@@ -74,6 +102,25 @@
 # 
 # # 16. O ator confere o título e verifica que os registros apresentados são não removidos e possuem status "Atrasada".
 # 
+@pytest.mark.cenario("UC007", "FP")
+@pytest.mark.parametrize("slug,status,prefixo", STATUS)
+def test_cards_e_listagens_por_status(gestao, lab, slug, status, prefixo):
+    ui = gestao
+    for outro_slug, _, _ in STATUS:
+        assert contagem(ui, outro_slug) == "11"
+    ui.search("AB01")
+    for outro_slug, _, _ in STATUS:
+        assert contagem(ui, outro_slug) == "11"
+    ui.click(f'#stats [data-testid="indicador-{slug}"] a')
+    assert ui.driver.current_url.split("?")[0].endswith("/ordens-servico/" + slug)
+    assert status in ui.text(".page-heading h1")
+    ids = ui.all_ids()
+    esperados = {f"{prefixo}{numero:02}" for numero in range(1, 12)}
+    assert set(ids) == esperados
+    assert len(ids) == 11
+    assert all(lab.state()["ordens"][id]["status"] == status for id in ids)
+    assert all(not lab.state()["ordens"][id]["deletado"] for id in ids)
+
 # 
 # # [A1] - STATUS SEM REGISTROS
 # # ---------------------------------------------------------------
@@ -86,6 +133,18 @@
 # 
 # # 4. O sistema informa: "Nenhuma Ordem de Serviço encontrada"
 # 
+@pytest.mark.cenario("UC007", "A1")
+@pytest.mark.parametrize("slug,status,prefixo", STATUS)
+def test_card_zero_abre_listagem_vazia(gestao, lab, slug, status, prefixo):
+    lab.prepare(lambda dados: [ordem.update(deletado=True) for ordem in dados["ordens"].values() if ordem["status"] == status])
+    gestao.driver.get(gestao.base_url + "/ordens-servico")
+    gestao.wait_list()
+    assert contagem(gestao, slug) == "0"
+    gestao.click(f'#stats [data-testid="indicador-{slug}"] a')
+    gestao.wait_list()
+    assert gestao.ids() == []
+    assert "Nenhuma Ordem de Serviço encontrada" in gestao.text("#list-content")
+
 # 
 # # [A2] - CARREGAMENTO E FALHA NOS INDICADORES
 # # ---------------------------------------------------------------
@@ -96,6 +155,15 @@
 # 
 # # 3. O sistema não apresenta zero como se fosse uma contagem confirmada de registros.
 # 
+@pytest.mark.cenario("UC007", "A2")
+def test_falha_indicadores_nao_mostra_contagem(gestao, lab):
+    lab.fault("ordens.indicadores")
+    gestao.driver.get(gestao.base_url + "/ordens-servico")
+    erro = gestao.text("#stats .error")
+    assert "Não foi possível carregar os indicadores" in erro
+    assert_no_internal_error(erro)
+    assert not gestao.driver.find_elements(By.CSS_SELECTOR, "#stats .stat")
+
 # 
 # # [A3] - CARREGAMENTO E FALHA NAS LISTAGENS
 # # ---------------------------------------------------------------
@@ -106,6 +174,16 @@
 # 
 # # 3. O sistema diferencia a falha da ausência de resultados.
 # 
+@pytest.mark.cenario("UC007", "A3")
+@pytest.mark.parametrize("slug,status,prefixo", STATUS)
+def test_falha_listagem_por_status(gestao, lab, slug, status, prefixo):
+    lab.fault("ordens.listar")
+    gestao.click(f'#stats [data-testid="indicador-{slug}"] a')
+    erro = gestao.text("#list-content .error")
+    assert_no_internal_error(erro)
+    assert "Nenhuma Ordem de Serviço encontrada" not in erro
+    assert not gestao.driver.find_elements(By.CSS_SELECTOR, "#list-content tbody tr")
+
 # 
 # # [A4] - USUÁRIO SEM AUTORIZAÇÃO
 # # ---------------------------------------------------------------
@@ -116,6 +194,14 @@
 # 
 # # 3. O mesmo bloqueio deve ocorrer sem autenticação.
 # 
+@pytest.mark.cenario("UC007", "A4")
+@pytest.mark.parametrize("path", ["/api/v1/ordens_servico/indicadores", "/api/v1/ordens_servico/paginacao?status=Aberta"])
+def test_indicadores_e_listagem_exigem_autorizacao(gestao, lab, path):
+    lab.prepare(lambda dados: dados["users"]["G01"]["permissoes"].remove("OS_LISTAR"))
+    assert gestao.request(path)["status"] == 403
+    assert gestao.request("/api/session", "DELETE", {})["status"] == 200
+    assert gestao.request(path)["status"] == 401
+
 # 
 # # [RN1] - CONTAGEM DOS INDICADORES
 # # ---------------------------------------------------------------
@@ -143,4 +229,3 @@
 # # Os controles de prazo existentes nas páginas de Abertas e Em andamento pertencem às respectivas listagens.
 # 
 # # Sua aplicação não faz parte do clique nos cards nem do fluxo descrito neste cenário.
-# 

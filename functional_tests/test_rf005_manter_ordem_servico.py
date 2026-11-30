@@ -1,4 +1,3 @@
-# '''
 # UC001 - Manter Ordem de Serviço
 # 
 # Objetivo:
@@ -12,7 +11,7 @@
 # 
 # Ator:
 # - Técnico
-# 
+#
 # Autoria:
 # - Mariana Farias de Brito.
 # 
@@ -32,7 +31,44 @@
 # 
 # A data de referência deve permanecer a mesma durante o cenário.
 # O status inicial considera essa data em UTC, conforme CA04 revisado.
-# '''
+#
+# Infraestrutura e preparação compartilhadas pelos fluxos abaixo.
+import pytest
+from selenium.webdriver.common.by import By
+from functional_tests.support import assert_no_internal_error
+
+pytestmark = pytest.mark.mariana
+
+@pytest.fixture
+def ordem_servico(ui, lab):
+    lab.reset("mariana_detalhes")
+    ui.driver.get(ui.base_url + "/ordens-servico")
+    ui.wait_list()
+    return ui
+
+
+def preencher_os(ui, **alteracoes):
+    dados = dict(
+        descricao="Limpeza programada dos painéis do bloco A.",
+        servico_id="S01",
+        prestador_id="P01",
+        custo="150.00",
+        data_abertura="2026-11-02",
+        data_prevista="2026-11-05",
+        data_conclusao="",
+    )
+    dados |= alteracoes
+    ui.form(**dados)
+    return dados
+
+
+def nova_ordem(lab, antes):
+    depois = lab.state()
+    novos_ids = set(depois["ordens"]) - set(antes["ordens"])
+    assert len(novos_ids) == 1
+    return depois["ordens"][novos_ids.pop()]
+
+
 # 
 # # [FP] - FLUXO PRINCIPAL
 # # ---------------------------------------------------------------
@@ -75,9 +111,58 @@
 # 
 # # 15. O ator verifica que o identificador, o serviço, o prestador, o custo e os demais dados correspondem ao cadastro realizado.
 # 
-# # 16. O ator realiza a edição descrita em [A2].
-# 
-# # 17. Após conferir os dados atualizados, o ator realiza a remoção descrita em [A3].
+# # 16. Em cenário independente, o ator realiza a edição descrita em [A2].
+#
+# # 17. Em outro cenário independente, o ator realiza a remoção descrita em [A3].
+
+@pytest.mark.cenario("UC001", "FP")
+def test_cadastrar_ordem_servico(ordem_servico, lab):
+    ui = ordem_servico
+    lab.clock("2026-11-01T12:00:00+00:00")
+    antes = lab.state()
+    ui.edit()
+    assert ui.driver.find_element(By.CSS_SELECTOR, "#record-form").get_attribute("data-module") == "ordens"
+    assert not ui.driver.find_elements(By.CSS_SELECTOR, '#record-form [name="id"], #record-form [name="status"]')
+    for campo in ("descricao", "servico_id", "prestador_id", "custo", "data_abertura", "data_prevista", "data_conclusao"):
+        assert ui.driver.find_elements(By.CSS_SELECTOR, f'#record-form [name="{campo}"]')
+    assert ui.driver.find_elements(By.CSS_SELECTOR, '#record-form button[type="submit"]')
+    assert ui.driver.find_elements(By.CSS_SELECTOR, '#record-form [data-action="close-editor"]')
+
+    preencher_os(ui)
+    assert ui.driver.find_element(By.CSS_SELECTOR, '#record-form [name="servico_id"]').get_attribute("value") == "S01"
+    assert ui.driver.find_element(By.CSS_SELECTOR, '#record-form [name="prestador_id"]').get_attribute("value") == "P01"
+    ui.save()
+    ordem = nova_ordem(lab, antes)
+    depois = lab.state()
+    os_id = ordem["id"]
+    assert os_id == ordem["id"]
+    assert {campo: ordem[campo] for campo in (
+        "descricao", "servico_id", "prestador_id", "custo", "data_abertura",
+        "data_prevista", "data_conclusao", "status", "usuario_solicitante_id",
+        "created_at", "deletado",
+    )} == {
+        "descricao": "Limpeza programada dos painéis do bloco A.",
+        "servico_id": "S01",
+        "prestador_id": "P01",
+        "custo": "150.00",
+        "data_abertura": "2026-11-02",
+        "data_prevista": "2026-11-05",
+        "data_conclusao": None,
+        "status": "Aberta",
+        "usuario_solicitante_id": "G01",
+        "created_at": "2026-11-01T12:00:00+00:00",
+        "deletado": False,
+    }
+    assert {id: ordem for id, ordem in depois["ordens"].items() if id != os_id} == antes["ordens"]
+    assert depois["servicos"] == antes["servicos"]
+    assert ui.wait_visible('#notice[data-error="false"]').text == "Ordem de Serviço cadastrada com sucesso!"
+    ui.search(os_id)
+    linha = ui.row(os_id).text
+    assert "Limpeza de painéis" in linha
+    assert "Solar Manutenção" in linha
+    assert "150,00" in linha
+    assert "Aberta" in linha
+
 # 
 # 
 # # [A1] - LOCALIZAR A ORDEM DE SERVIÇO
@@ -91,6 +176,30 @@
 # 
 # # 4. O ator verifica que o registro corresponde à OS cadastrada.
 # 
+
+@pytest.mark.cenario("UC001", "A1")
+def test_consultar_ordem_servico(ordem_servico, lab):
+    ui = ordem_servico
+    lab.clock("2026-11-01T12:00:00+00:00")
+    antes = lab.state()
+    ui.edit()
+    preencher_os(ui)
+    ui.save()
+    os_id = nova_ordem(lab, antes)["id"]
+    ui.driver.get(ui.base_url + "/ordens-servico")
+    ui.wait_list()
+    ui.search(os_id)
+    linha = ui.row(os_id)
+    assert linha.is_displayed()
+    colunas = linha.find_elements(By.TAG_NAME, "td")
+    assert colunas[0].text == os_id
+    assert colunas[1].text == "Limpeza de painéis"
+    assert colunas[2].text == "Solar Manutenção"
+    assert colunas[3].text.endswith("150,00")
+    assert colunas[4].text == "05/11/2026"
+    status = linha.find_element(By.CSS_SELECTOR, ".status-control")
+    assert status.get_attribute("value") == "Aberta"
+
 # 
 # # [A2] - EDITAR A ORDEM DE SERVIÇO
 # # ---------------------------------------------------------------
@@ -117,6 +226,31 @@
 # 
 # # 10. O ator verifica que os campos não alterados foram preservados e que o identificador da OS permanece o mesmo.
 # 
+@pytest.mark.cenario("UC001", "A2")
+def test_editar_ordem_servico(ordem_servico, lab):
+    ui = ordem_servico
+    lab.clock("2026-11-01T12:00:00+00:00")
+    antes = lab.state()
+    ui.edit()
+    preencher_os(ui)
+    ui.save()
+    original = nova_ordem(lab, antes)
+    os_id = original["id"]
+    ui.search(os_id)
+    ui.edit(os_id)
+    for campo in ("descricao", "servico_id", "prestador_id", "data_abertura", "data_prevista"):
+        elemento = ui.driver.find_element(By.CSS_SELECTOR, f'#record-form [name="{campo}"]')
+        assert elemento.get_attribute("value") == original[campo]
+    ui.form(descricao="Limpeza programada dos painéis do bloco B", custo="180.00")
+    ui.save()
+    assert ui.wait_visible('#notice[data-error="false"]').text == "Ordem de Serviço atualizada com sucesso!"
+    atualizado = lab.state()["ordens"][os_id]
+    assert atualizado == original | {
+        "descricao": "Limpeza programada dos painéis do bloco B",
+        "custo": "180.00",
+    }
+    ui.search(os_id)
+    assert "180,00" in ui.row(os_id).text
 # 
 # # [A3] - REMOVER A ORDEM DE SERVIÇO
 # # ---------------------------------------------------------------
@@ -137,6 +271,31 @@
 # 
 # # 8. O ator verifica que a OS removida não aparece na consulta de registros disponíveis.
 # 
+@pytest.mark.cenario("UC001", "A3")
+def test_remover_ordem_servico(ordem_servico, lab):
+    ui = ordem_servico
+    os_id = "OS_REFERENCIA"
+
+    ui.search(os_id)
+
+    assert os_id in ui.ids()
+
+    ui.row_action(os_id, "delete")
+
+    assert os_id in ui.text("#confirm-text")
+
+    ui.confirm()
+
+    assert ui.text('#notice[data-error="false"]') == (
+        "Ordem de Serviço removida com sucesso!"
+    )
+
+    depois = lab.state()
+
+    assert os_id in depois["ordens"]
+    assert depois["ordens"][os_id]["deletado"] is True
+
+    assert os_id not in ui.ids()
 # 
 # # [A4] - CANCELAR UMA OPERAÇÃO
 # # ---------------------------------------------------------------
@@ -156,6 +315,32 @@
 # 
 # # 6. O sistema mantém a OS disponível e sem remoção.
 # 
+@pytest.mark.cenario("UC001", "A4")
+@pytest.mark.parametrize("operacao", ["cadastro", "edicao", "remocao"])
+def test_cancelar_operacao_preserva_ordens(ordem_servico, lab, operacao):
+    ui = ordem_servico
+    antes = lab.state()["ordens"]
+    os_id = "OS_REFERENCIA"
+    if operacao == "cadastro":
+        ui.edit()
+        preencher_os(ui)
+        ui.click('[data-action="close-editor"]')
+        ui.gone("#editor[open]")
+    else:
+        ui.search(os_id)
+        if operacao == "edicao":
+            ui.edit(os_id)
+            ui.form(descricao="Descrição alterada para teste.", custo="300.00")
+            ui.click('[data-action="close-editor"]')
+            ui.gone("#editor[open]")
+        else:
+            ui.row_action(os_id, "delete")
+            assert os_id in ui.text("#confirm-text")
+            ui.click('[data-action="cancel-confirm"]')
+            ui.gone("#confirmation[open]")
+        assert os_id in ui.ids()
+    assert lab.state()["ordens"] == antes
+
 # 
 # # [A5] - INFORMAR DADOS INVÁLIDOS
 # # ---------------------------------------------------------------
@@ -169,6 +354,102 @@
 # 
 # # 4. O ator corrige os dados e solicita a gravação novamente.
 # 
+@pytest.mark.cenario("UC001", "A5")
+@pytest.mark.parametrize("campo, valor, mensagem", [
+    ("descricao", "", "Descrição deve conter pelo menos 10 caracteres."),
+    ("descricao", "Teste", "Descrição deve conter pelo menos 10 caracteres."),
+    ("servico_id", "", "Serviço deve existir e não estar removido."),
+    ("prestador_id", "", "Prestador deve existir e não estar removido."),
+    ("custo", "", "Custo deve ser numérico e maior que zero."),
+    ("custo", "0", "Custo deve ser numérico e maior que zero."),
+    ("custo", "-150", "Custo deve ser numérico e maior que zero."),
+    ("data_abertura", "", "Abertura: informe uma data válida."),
+    ("data_prevista", "", "Previsão: informe uma data válida."),
+    ("data_prevista", "2026-11-01",
+     "Previsão e conclusão não podem ser anteriores à abertura."),
+    ("data_conclusao", "2026-11-01",
+     "Previsão e conclusão não podem ser anteriores à abertura.")
+])
+def test_cadastrar_os_dados_invalidos(
+    ordem_servico, lab, campo, valor, mensagem
+):
+    ui = ordem_servico
+
+    lab.clock("2026-11-01T12:00:00+00:00")
+
+    antes = lab.state()["ordens"]
+
+    ui.edit()
+    dados = preencher_os(ui)
+
+    # Preencher o campo com o valor inválido
+    ui.form(**{campo: valor})
+
+    ui.save(error=True)
+
+    erro = ui.text("#record-form .inline-error")
+    assert mensagem in erro
+    assert_no_internal_error(erro)
+    assert not ui.driver.find_elements(By.CSS_SELECTOR, '#notice[data-error="false"]:not([hidden])')
+
+    # Verificar se nenhum registro foi cadastrado
+    assert lab.state()["ordens"] == antes
+
+    # Corrigir o campo inválido
+    ui.form(**{campo: dados[campo]})
+
+    ui.save()
+
+    assert ui.text('#notice[data-error="false"]') == (
+        "Ordem de Serviço cadastrada com sucesso!"
+    )
+
+    depois = lab.state()["ordens"]
+
+    assert len(depois) == len(antes) + 1
+
+@pytest.mark.cenario("UC001", "A5")
+@pytest.mark.parametrize("campo, valor, mensagem", [
+    ("descricao", "Teste", "Descrição deve conter pelo menos 10 caracteres."),
+    ("custo", "-180", "Custo deve ser numérico e maior que zero."),
+    ("data_prevista", "2026-11-01",
+     "Previsão e conclusão não podem ser anteriores à abertura."),
+    ("data_conclusao", "2026-11-01",
+     "Previsão e conclusão não podem ser anteriores à abertura.")
+])
+def test_editar_os_dados_invalidos(
+    ordem_servico, lab, campo, valor, mensagem
+):
+    ui = ordem_servico
+    os_id = "OS_REFERENCIA"
+
+    antes = lab.state()["ordens"][os_id]
+
+    ui.search(os_id)
+    ui.edit(os_id)
+
+    ui.form(**{campo: valor})
+
+    ui.save(error=True)
+
+    erro = ui.text("#record-form .inline-error")
+    assert mensagem in erro
+    assert_no_internal_error(erro)
+    assert not ui.driver.find_elements(By.CSS_SELECTOR, '#notice[data-error="false"]:not([hidden])')
+
+    # Verificar se os dados originais foram preservados
+    assert lab.state()["ordens"][os_id] == antes
+
+    # Corrigir o campo
+    ui.form(**{campo: antes[campo] or ""})
+
+    ui.save()
+
+    assert ui.text('#notice[data-error="false"]') == (
+        "Ordem de Serviço atualizada com sucesso!"
+    )
+
+    assert lab.state()["ordens"][os_id] == antes
 # 
 # # [A6] - REMOÇÃO IMPEDIDA POR CONTA VINCULADA
 # # ---------------------------------------------------------------
@@ -181,6 +462,42 @@
 # 
 # # 4. O ator consulta novamente a OS e verifica que ela permanece disponível e que seus dados foram preservados.
 # 
+@pytest.mark.cenario("UC001", "A6")
+def test_impedir_remocao_os_conta_vinculada(ordem_servico, lab):
+    ui = ordem_servico
+    os_id = "OS_CONTA"
+
+    antes = lab.state()
+
+    ui.search(os_id)
+
+    assert os_id in ui.ids()
+
+    ui.row_action(os_id, "delete")
+
+    assert os_id in ui.text("#confirm-text")
+
+    ui.confirm(error=True)
+
+    assert ui.text("#confirmation .inline-error") == (
+        "Conta vinculada impede a remoção da Ordem de Serviço."
+    )
+
+    depois = lab.state()
+
+    assert depois["ordens"][os_id] == antes["ordens"][os_id]
+
+    assert depois["ordens"][os_id]["deletado"] is False
+
+    assert depois["contas"] == antes["contas"]
+
+    ui.click('[data-action="cancel-confirm"]')
+
+    ui.gone("#confirmation[open]")
+
+    ui.search(os_id)
+
+    assert os_id in ui.ids()
 # 
 # # [RN1] - PREENCHIMENTO E VALIDAÇÃO DOS CAMPOS
 # # ---------------------------------------------------------------
@@ -212,4 +529,23 @@
 # # - Sem conclusão e previsão vencida: Atrasada;
 # # - Sem conclusão, abertura até a data atual e previsão não vencida: Em andamento;
 # # - Sem conclusão e abertura futura: Aberta.
-# 
+
+@pytest.mark.cenario("UC001", "RN3")
+@pytest.mark.parametrize("abertura,previsao,conclusao,status_esperado", [
+    ("2026-11-02", "2026-11-05", "", "Aberta"),
+    ("2026-10-30", "2026-11-05", "", "Em andamento"),
+    ("2026-10-25", "2026-10-30", "", "Atrasada"),
+    ("2026-10-25", "2026-11-05", "2026-10-31", "Concluída"),
+])
+def test_status_inicial_ordem_servico(ordem_servico, lab, abertura, previsao, conclusao, status_esperado):
+    ui = ordem_servico
+    lab.clock("2026-11-01T12:00:00+00:00")
+    antes = lab.state()
+    ui.edit()
+    preencher_os(ui, data_abertura=abertura, data_prevista=previsao, data_conclusao=conclusao)
+    ui.save()
+    ordem = nova_ordem(lab, antes)
+    assert ordem["status"] == status_esperado
+    ui.search(ordem["id"])
+    status = ui.row(ordem["id"]).find_element(By.CSS_SELECTOR, ".status-control")
+    assert status.get_attribute("value") == status_esperado

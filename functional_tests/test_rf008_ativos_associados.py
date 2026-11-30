@@ -39,6 +39,19 @@
 # - A03: Inversor, série INVERSOR-001, status conhecido e entrada em operação em 15/10/2026.
 # '''
 # 
+# Infraestrutura e preparação compartilhadas pelos fluxos abaixo.
+
+import pytest
+from selenium.webdriver.common.by import By
+
+@pytest.fixture
+def ordem_servico(ui, lab):
+    lab.reset("mariana_detalhes")
+    ui.driver.get(ui.base_url + "/ordens-servico")
+    ui.wait_list()
+    return ui
+
+#
 # 
 # # [FP] - FLUXO PRINCIPAL
 # # ---------------------------------------------------------------
@@ -77,6 +90,84 @@
 # 
 # # 16. O sistema preserva a página, a busca, os filtros e a ordenação da listagem.
 # 
+@pytest.mark.cenario("UC004", "FP")
+def test_visualizar_ativos_associados(ordem_servico, lab):
+    ui = ordem_servico
+    os_id = "OS_REFERENCIA"
+
+    antes = lab.state()
+
+    ui.search(os_id)
+    ids_antes = ui.ids()
+    url_antes = ui.driver.current_url
+
+    ui.detail(os_id)
+
+    detalhes = ui.details()
+
+    assert detalhes["Identificador"] == os_id
+    assert detalhes["Serviço"] == "Limpeza de painéis"
+
+    ui.detail_tab("assets")
+
+    grupos = ui.driver.find_elements(By.CSS_SELECTOR, "#detail-body .asset-group")
+
+    assert len(grupos) == 2
+
+    grupos_por_tipo = {
+        grupo.find_element(By.TAG_NAME, "summary").text: grupo
+        for grupo in grupos
+    }
+
+    assert set(grupos_por_tipo) == { "Painel · 2", "Inversor · 1" }
+
+    painel = grupos_por_tipo["Painel · 2"]
+    painel.find_element(By.TAG_NAME, "summary").click()
+
+    itens = painel.find_elements(By.TAG_NAME, "dl")
+
+    assert len(itens) == 2
+
+    assert "A01" in itens[0].text
+    assert "PAINEL-001" in itens[0].text
+    assert "Ativo" in itens[0].text
+    assert "10/10/2026" in itens[0].text
+
+    assert "A02" in itens[1].text
+    assert "PAINEL-002" in itens[1].text
+    assert "Inativo" in itens[1].text
+    assert "Não informado" in itens[1].text
+
+    painel.find_element(By.TAG_NAME, "summary").click()
+
+    assert not itens[0].is_displayed()
+    assert not itens[1].is_displayed()
+
+    inversor = grupos_por_tipo["Inversor · 1"]
+    inversor.find_element(By.TAG_NAME, "summary").click()
+
+    assert "A03" in inversor.text
+    assert "INVERSOR-001" in inversor.text
+    assert "Ativo" in inversor.text
+    assert "15/10/2026" in inversor.text
+
+    ui.expand_assets()
+
+    texto = ui.text("#detail-body")
+
+    assert "A04" not in texto
+    assert "OUTRO-001" not in texto
+
+    ui.click('[data-action="close-detail"]')
+    ui.gone("#details[open]")
+
+    assert ui.ids() == ids_antes
+    assert ui.driver.current_url == url_antes
+
+    depois = lab.state()
+
+    for tabela in ["ordens", "servicos", "ativos"]:
+        assert depois[tabela] == antes[tabela]
 # 
 # # [A1] - SERVIÇO SEM ATIVOS ASSOCIADOS
 # # ---------------------------------------------------------------
@@ -87,6 +178,17 @@
 # 
 # # 3. O sistema informa: "Nenhum ativo associado."
 # 
+@pytest.mark.cenario("UC004", "A1")
+def test_servico_sem_ativos_associados(ordem_servico):
+    ui = ordem_servico
+
+    ui.search("OS_RECORRENTE")
+    ui.detail("OS_RECORRENTE")
+
+    ui.detail_tab("assets")
+
+    assert ui.text("#detail-body .empty") == ("Nenhum ativo associado.")
+
 # 
 # # [A2] - USUÁRIO SEM PERMISSÃO PARA CONSULTAR ATIVOS
 # # ---------------------------------------------------------------
@@ -103,6 +205,40 @@
 # 
 # # 6. A consulta exige autorização para visualizar tanto a OS quanto os ativos associados. [RN3]
 # 
+@pytest.mark.cenario("UC004", "A2")
+def test_ativos_sem_permissao(ordem_servico, lab):
+    ui = ordem_servico
+
+    ui.search("OS_REFERENCIA")
+    ui.detail("OS_REFERENCIA")
+
+    def preparar(dados):
+        dados["users"]["G01"]["permissoes"].remove("ATIVO_VISUALIZAR")
+
+    lab.prepare(preparar)
+    ui.detail_tab("assets")
+
+    assert ui.text("#detail-body .error") == ("Sem permissão para esta operação.")
+
+    assert not ui.driver.find_elements(By.CSS_SELECTOR, "#detail-body .asset-group")
+
+@pytest.mark.cenario("UC004", "A2")
+def test_ativos_sem_permissao_visualizar_os(ordem_servico, lab):
+    ui = ordem_servico
+
+    ui.search("OS_REFERENCIA")
+    ui.detail("OS_REFERENCIA")
+
+    def preparar(dados):
+        dados["users"]["G01"]["permissoes"].remove("OS_VISUALIZAR")
+
+    lab.prepare(preparar)
+    ui.detail_tab("assets")
+
+    assert ui.text("#detail-body .error") == ("Sem permissão para esta operação.")
+
+    assert not ui.driver.find_elements(By.CSS_SELECTOR, "#detail-body .asset-group")
+
 # 
 # # [A3] - CARREGAMENTO E FALHA NA CONSULTA
 # # ---------------------------------------------------------------
@@ -114,7 +250,35 @@
 # # 3. Caso a consulta falhe, o sistema informa que não foi possível carregar os dados.
 # 
 # # 4. O sistema não apresenta "Nenhum ativo associado." como resposta a uma falha de carregamento.
-# 
+#
+@pytest.mark.cenario("UC004", "A3")
+def test_falha_consulta_ativos(ordem_servico, lab):
+    ui = ordem_servico
+
+    ui.search("OS_REFERENCIA")
+    ui.detail("OS_REFERENCIA")
+
+    def preparar(dados):
+        dados["config"]["delay_ms"] = 2000
+
+    lab.prepare(preparar)
+    antes = lab.state()
+    lab.fault("ordens.ativos")
+    ui.click('#details [data-tab="assets"]')
+
+    assert ui.text("#detail-body .loading") == ("Carregando dados…")
+
+    ui.wait_detail()
+
+    assert "Não foi possível concluir a operação" in (ui.text("#detail-body .error"))
+    assert not ui.driver.find_elements(By.CSS_SELECTOR, "#detail-body .empty")
+    assert not ui.driver.find_elements(By.CSS_SELECTOR, "#detail-body .asset-group")
+
+    depois = lab.state()
+
+    for tabela in ["ordens", "servicos", "ativos"]:
+        assert depois[tabela] == antes[tabela]
+
 # 
 # # [RN1] - ORIGEM E AGRUPAMENTO DOS ATIVOS
 # # ---------------------------------------------------------------
