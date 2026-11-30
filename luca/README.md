@@ -4,7 +4,7 @@
 **Instituição:** Instituto Federal da Paraíba — IFPB  
 **Disciplina:** Verificação, Validação e Testes de Software
 
-Seis arquivos Python implementam os testes Selenium de Gestão de Serviços. Os cenários originais permanecem como comentários, com Objetivo, Requisitos, Ator, fluxo principal [FP], alternativas [A1]... e regras [RN1].... As variações usam parametrização do pytest.
+Quatro arquivos Python implementam os testes Selenium de Gestão de Serviços. Os cenários originais permanecem como comentários, com Objetivo, Requisitos, Ator, fluxo principal [FP], alternativas [A1]... e regras [RN1].... As variações usam parametrização do pytest.
 
 Em cada arquivo, o código de teste fica logo abaixo do comentário do fluxo correspondente. Imports, fixtures e funções auxiliares ficam na preparação compartilhada. Quando um teste parametrizado atende a várias alternativas, sua implementação aparece uma única vez e as outras seções indicam onde encontrá-la.
 
@@ -20,12 +20,12 @@ Os arquivos de Luca usam a sequência **001 a 004**, cobrindo os casos UC001 a U
 
 | Arquivo de teste | Objetivo | Requisitos |
 | --- | --- | --- |
-| [test_rf001_inclusao_edicao_exclusao_servicos.py](../functional_tests/test_rf001_inclusao_edicao_exclusao_servicos.py) | Cadastrar, editar, tratar vínculos, alterar status e remover | RF001, RF005, RF006 |
-| [test_rf001_inclusao_edicao_exclusao_servicos.py](../functional_tests/test_rf001_inclusao_edicao_exclusao_servicos.py) | Listar e ordenar pelas cinco colunas antes da paginação | RF002, RF003 |
-| [test_rf001_inclusao_edicao_exclusao_servicos.py](../functional_tests/test_rf001_inclusao_edicao_exclusao_servicos.py) | Combinar busca e filtros, validar intervalos e limpar | RF007 |
-| [test_rf002_visualizacao_detalhes_relacoes.py](../functional_tests/test_rf002_visualizacao_detalhes_relacoes.py) | Detalhes, próxima execução, ativos, OS e abertura do ID escolhido | RF004 |
-| [test_rf003_exportacao_lista_servicos.py](../functional_tests/test_rf003_exportacao_lista_servicos.py) | PDF e CSV do conjunto filtrado e ordenado | RF008 |
-| [test_rf004_exportacao_servico_individual.py](../functional_tests/test_rf004_exportacao_servico_individual.py) | PDF exclusivo de um serviço e suas relações | RF009 |
+| [test_rf001_inclusao_edicao_exclusao_servicos.py](testes/test_rf001_inclusao_edicao_exclusao_servicos.py) | Cadastrar, editar, tratar vínculos, alterar status e remover | RF001, RF005, RF006 |
+| [test_rf001_inclusao_edicao_exclusao_servicos.py](testes/test_rf001_inclusao_edicao_exclusao_servicos.py) | Listar e ordenar pelas cinco colunas antes da paginação | RF002, RF003 |
+| [test_rf001_inclusao_edicao_exclusao_servicos.py](testes/test_rf001_inclusao_edicao_exclusao_servicos.py) | Combinar busca e filtros, validar intervalos e limpar | RF007 |
+| [test_rf002_visualizacao_detalhes_relacoes.py](testes/test_rf002_visualizacao_detalhes_relacoes.py) | Detalhes, próxima execução, ativos, OS e abertura do ID escolhido | RF004 |
+| [test_rf003_exportacao_lista_servicos.py](testes/test_rf003_exportacao_lista_servicos.py) | PDF e CSV do conjunto filtrado e ordenado | RF008 |
+| [test_rf004_exportacao_servico_individual.py](testes/test_rf004_exportacao_servico_individual.py) | PDF exclusivo de um serviço e suas relações | RF009 |
 
 ## Cobertura e rotas
 

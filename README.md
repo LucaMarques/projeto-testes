@@ -1,6 +1,6 @@
 # Projeto de testes
 
-Os testes funcionais ficam em [functional_tests](functional_tests/).
+Os testes de Luca ficam em [luca/testes](luca/testes/); os cenários documentais dos demais integrantes permanecem em [functional_tests](functional_tests/).
 
 ## Aplicação para a atividade
 
@@ -24,12 +24,12 @@ Os testes dos casos **UC001 a UC006** são de **Luca Lopes Marques**, no módulo
 
 | Caso original | Requisitos | Arquivo de teste |
 | --- | --- | --- |
-| UC001 | RF001, RF005, RF006 | [Inclusão, edição e exclusão de serviços](functional_tests/test_rf001_inclusao_edicao_exclusao_servicos.py) |
-| UC002 | RF002, RF003 | [Consulta e ordenação de serviços](functional_tests/test_rf001_inclusao_edicao_exclusao_servicos.py) |
-| UC003 | RF007 | [Busca e filtros de serviços](functional_tests/test_rf001_inclusao_edicao_exclusao_servicos.py) |
-| UC004 | RF004 | [Visualização de detalhes e relações](functional_tests/test_rf002_visualizacao_detalhes_relacoes.py) |
-| UC005 | RF008 | [Exportação da lista de serviços](functional_tests/test_rf003_exportacao_lista_servicos.py) |
-| UC006 | RF009 | [Exportação de serviço individual](functional_tests/test_rf004_exportacao_servico_individual.py) |
+| UC001 | RF001, RF005, RF006 | [Inclusão, edição e exclusão de serviços](luca/testes/test_rf001_inclusao_edicao_exclusao_servicos.py) |
+| UC002 | RF002, RF003 | [Consulta e ordenação de serviços](luca/testes/test_rf001_inclusao_edicao_exclusao_servicos.py) |
+| UC003 | RF007 | [Busca e filtros de serviços](luca/testes/test_rf001_inclusao_edicao_exclusao_servicos.py) |
+| UC004 | RF004 | [Visualização de detalhes e relações](luca/testes/test_rf002_visualizacao_detalhes_relacoes.py) |
+| UC005 | RF008 | [Exportação da lista de serviços](luca/testes/test_rf003_exportacao_lista_servicos.py) |
+| UC006 | RF009 | [Exportação de serviço individual](luca/testes/test_rf004_exportacao_servico_individual.py) |
 
 Os nomes seguem `test_rfxxx_operacao.py`, com numeração sequencial de **001 a 025**: Luca **001–004**, Mariana **005–011**, Ryan **012–021** e Thatyane **022–025**. O número no nome organiza o arquivo; os requisitos originais permanecem nos cenários e nas tabelas de cobertura.
 
