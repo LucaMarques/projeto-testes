@@ -1,0 +1,10 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_________________ test_crud_de_servicos_sobrevive_ao_reinicio _________________
+luca\testes\test_persistencia_servicos.py:27: in test_crud_de_servicos_sobrevive_ao_reinicio
+    assert consultado.status_code == 200
+E   assert 404 == 200
+E    +  where 404 = <WrapperTestResponse streamed [404 NOT FOUND]>.status_code
+=========================== short test summary info ===========================
+FAILED luca/testes/test_persistencia_servicos.py::test_crud_de_servicos_sobrevive_ao_reinicio
+1 failed in 0.80s
