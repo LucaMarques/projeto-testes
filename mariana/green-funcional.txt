@@ -1,0 +1,13 @@
+﻿python.exe : test_criar_editar_excluir_persistem_apos_reinicio 
+(test_persistencia_os_unittest.PersistenciaOrdensTest.test_criar_editar_excluir_persistem_apos_reinicio) ... ok
+No linha:2 caractere:56
++ ... -atual.txt; & 'C:\Program Files\PostgreSQL\18\pgAdmin 4\python\python ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_criar_edit...einicio) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+----------------------------------------------------------------------
+Ran 1 test in 1.220s
+
+OK

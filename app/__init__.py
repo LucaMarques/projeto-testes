@@ -16,6 +16,7 @@ from .exports import csv_bytes, date_text, money, order_fields, pdf_bytes, servi
 from .seeds import PERMISSIONS, PRESETS
 from .luca_services import save_service
 from .luca_storage import ServiceFile
+from .mariana_storage import OrderFile
 
 
 def create_app():
@@ -29,6 +30,12 @@ def create_app():
         saved_services = service_file.load()
         if saved_services is not None:
             store.data["servicos"] = saved_services
+    order_path = os.environ.get("BVAPP_ORDENS_JSON")
+    order_file = OrderFile(order_path) if order_path else None
+    if order_file:
+        saved_orders = order_file.load()
+        if saved_orders is not None:
+            store.data["ordens"] = saved_orders
     app.extensions["lab_store"] = store
     atexit.register(store.stop.set)
 
@@ -78,6 +85,18 @@ def create_app():
             return result
         except Exception:
             store.data = before
+            raise
+
+    def persist_order_change(action):
+        if not order_file:
+            return action()
+        before = deepcopy(store.data["ordens"])
+        try:
+            result = action()
+            order_file.save(store.data["ordens"])
+            return result
+        except Exception:
+            store.data["ordens"] = before
             raise
 
     @app.before_request
@@ -206,7 +225,7 @@ def create_app():
         if request.method == "POST":
             require("OS_ADICIONAR")
             fault("ordens.criar")
-            return save_order(store.data, body(), user()["id"]), 201
+            return persist_order_change(lambda: save_order(store.data, body(), user()["id"])), 201
         require("OS_LISTAR")
         fault("ordens.listar")
         return listing("ordens")
@@ -230,17 +249,21 @@ def create_app():
         if request.method == "GET":
             return order_view(store.data, row)
         if request.method == "PUT":
-            return save_order(store.data, body(), user()["id"], id)
+            return persist_order_change(lambda: save_order(store.data, body(), user()["id"], id))
         if request.method == "PATCH":
             target = body().get("status")
             if target not in TRANSITIONS.get(row["status"], []):
                 raise DomainError("Transição de status não permitida.", 409)
-            row["status"] = target
-            return order_view(store.data, row)
+            def change_status():
+                row["status"] = target
+                return order_view(store.data, row)
+            return persist_order_change(change_status)
         if account_view(store.data, id):
             raise DomainError("Conta vinculada impede a remoção da Ordem de Serviço.", 409)
-        row["deletado"] = True
-        return {"ok": True}
+        def remove_order():
+            row["deletado"] = True
+            return {"ok": True}
+        return persist_order_change(remove_order)
 
     @app.get("/api/v1/servicos/ordem-servico/<id>")
     @app.get("/api/v1/servicos/ordem-servico/<id>/ativos")
