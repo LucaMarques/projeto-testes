@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from pypdf import PdfReader
+
 from mariana.projeto_os.app import create_app
 
 
@@ -70,6 +72,16 @@ class OrdensServicoTest(unittest.TestCase):
         pdf = self.client.get("/api/ordens/exportar/pdf?" + query)
         self.assertEqual(pdf.status_code, 200)
         self.assertTrue(pdf.data.startswith(b"%PDF"))
+
+    def test_uc002_pdf_com_muitas_ordens_tem_paginas_visiveis(self):
+        for _ in range(45):
+            self.criar()
+        response = self.client.get('/api/ordens/exportar/pdf')
+        self.assertEqual(response.status_code, 200)
+        pages = PdfReader(io.BytesIO(response.data)).pages
+        self.assertGreater(len(pages), 1)
+        self.assertIn('OS-0001', pages[0].extract_text())
+        self.assertIn('OS-0045', pages[-1].extract_text())
 
     def test_uc003_uc004_detalhes_conta_e_ativos(self):
         id = self.criar()
