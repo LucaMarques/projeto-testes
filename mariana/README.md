@@ -94,13 +94,13 @@ Os arquivos listam os critérios de aceitação relacionados a cada caso de uso.
 - **Python:** extensão usada para organizar os arquivos documentais.
 - **Git e GitHub:** versionamento e disponibilização do projeto.
 
-Os arquivos UC001, UC005, UC006 e UC007 combinam os cenários comentados com testes Selenium executáveis. Os demais ainda contêm somente a especificação dos cenários.
+Os arquivos UC001 a UC007 combinam cenários comentados com testes Selenium. UC003 e UC004 têm verificações iniciais do fluxo principal; seus fluxos alternativos ainda precisam de automação e execução.
 
 Para executar os testes automatizados, use `python -m pytest -m mariana -v` após instalar `requirements-test.txt`.
 
 ## Escopo da entrega
 
-Esta entrega inclui a especificação dos sete cenários e a automação de UC001, UC005, UC006 e UC007 para a aplicação didática deste repositório. A execução depende de Python e do navegador instalados.
+Esta entrega inclui a especificação dos sete cenários e testes automatizados para a aplicação didática deste repositório. A execução depende de Python e do navegador instalados.
 
 ## Responsável
 

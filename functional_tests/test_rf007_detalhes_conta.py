@@ -38,12 +38,28 @@
 import pytest
 from selenium.webdriver.common.by import By
 
+pytestmark = pytest.mark.mariana
+
 @pytest.fixture
 def ordem_servico(ui, lab):
     lab.reset("mariana_detalhes")
     ui.driver.get(ui.base_url + "/ordens-servico")
     ui.wait_list()
     return ui
+
+
+@pytest.mark.cenario("UC003", "FP")
+def test_detalhes_os_e_conta_ausente(ordem_servico):
+    ui = ordem_servico
+    ui.search("OS_REFERENCIA")
+    ui.detail("OS_REFERENCIA")
+    detalhes = ui.details()
+    assert detalhes["Identificador"] == "OS_REFERENCIA"
+    assert detalhes["Serviço"] == "Limpeza de painéis"
+    assert detalhes["Status"] == "Aberta"
+    assert detalhes["Conclusão"] == "Não informada"
+    ui.detail_tab("account")
+    assert "Nenhuma conta associada." in ui.text("#detail-body")
 # 
 # # [FP] - FLUXO PRINCIPAL
 # # ---------------------------------------------------------------
@@ -318,7 +334,7 @@ def test_conta_sem_permissao(ordem_servico, lab):
 # # 2. Enquanto a consulta estiver em andamento, o sistema apresenta uma indicação de carregamento.
 # 
 # # 3. Caso a consulta falhe, o sistema informa que não foi possível carregar os dados.
-# 
+#
 # # 4. O sistema não apresenta a falha como se não existissem registros.
 # 
 @pytest.mark.cenario("UC003", "A4")
@@ -409,4 +425,4 @@ def test_os_servico_recorrente(ordem_servico):
 # # ---------------------------------------------------------------
 # 
 # # A consulta dos detalhes não deve alterar a OS nem a conta.
-# 
+#

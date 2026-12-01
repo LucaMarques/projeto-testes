@@ -33,8 +33,17 @@
 #
 # Infraestrutura e preparação compartilhadas pelos fluxos abaixo.
 import pytest
+from selenium.common.exceptions import StaleElementReferenceException
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
 from functional_tests.support import assert_no_internal_error
+
+
+def aguardar_texto(ui, selector, esperado):
+    """Lê novamente o elemento quando a listagem troca o DOM após a navegação."""
+    wait = WebDriverWait(ui.driver, 12, poll_frequency=0.1,
+                         ignored_exceptions=(StaleElementReferenceException,))
+    return wait.until(lambda driver: esperado in driver.find_element(By.CSS_SELECTOR, selector).text)
 
 pytestmark = pytest.mark.mariana
 
@@ -113,7 +122,7 @@ def test_cards_e_listagens_por_status(gestao, lab, slug, status, prefixo):
         assert contagem(ui, outro_slug) == "11"
     ui.click(f'#stats [data-testid="indicador-{slug}"] a')
     assert ui.driver.current_url.split("?")[0].endswith("/ordens-servico/" + slug)
-    assert status in ui.text(".page-heading h1")
+    assert aguardar_texto(ui, ".page-heading h1", status)
     ids = ui.all_ids()
     esperados = {f"{prefixo}{numero:02}" for numero in range(1, 12)}
     assert set(ids) == esperados
@@ -143,7 +152,7 @@ def test_card_zero_abre_listagem_vazia(gestao, lab, slug, status, prefixo):
     gestao.click(f'#stats [data-testid="indicador-{slug}"] a')
     gestao.wait_list()
     assert gestao.ids() == []
-    assert "Nenhuma Ordem de Serviço encontrada" in gestao.text("#list-content")
+    assert aguardar_texto(gestao, "#list-content", "Nenhuma Ordem de Serviço encontrada")
 
 # 
 # # [A2] - CARREGAMENTO E FALHA NOS INDICADORES

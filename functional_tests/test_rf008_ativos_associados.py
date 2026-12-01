@@ -44,12 +44,32 @@
 import pytest
 from selenium.webdriver.common.by import By
 
+pytestmark = pytest.mark.mariana
+
 @pytest.fixture
 def ordem_servico(ui, lab):
     lab.reset("mariana_detalhes")
     ui.driver.get(ui.base_url + "/ordens-servico")
     ui.wait_list()
     return ui
+
+
+@pytest.mark.cenario("UC004", "FP")
+def test_ativos_associados_a_os(ordem_servico):
+    ui = ordem_servico
+    ui.search("OS_REFERENCIA")
+    ui.detail("OS_REFERENCIA")
+    assert ui.details()["Identificador"] == "OS_REFERENCIA"
+    ui.detail_tab("assets")
+    grupos = ui.driver.find_elements(By.CSS_SELECTOR, "#detail-body .asset-group summary")
+    titulos = {grupo.text for grupo in grupos}
+    assert "Painel · 2" in titulos
+    assert "Inversor · 1" in titulos
+    ui.expand_assets()
+    conteudo = ui.text("#detail-body")
+    assert "PAINEL-001" in conteudo
+    assert "PAINEL-002" in conteudo
+    assert "INVERSOR-001" in conteudo
 
 #
 # 
@@ -314,4 +334,4 @@ def test_falha_consulta_ativos(ordem_servico, lab):
 # # Os ativos são dados de preparação deste cenário.
 # 
 # # O fluxo descreve somente a consulta dos ativos associados ao serviço de uma OS previamente preparada, sem alterar a OS, os ativos ou seus vínculos.
-# 
+#
