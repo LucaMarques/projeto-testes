@@ -97,9 +97,16 @@ def create_app(path=None):
         document = canvas.Canvas(output)
         document.setFont("Helvetica", 12)
         document.drawString(40, 800, "Ordens de Servico")
-        for index, row in enumerate(items):
-            document.drawString(40, 775 - index * 20,
+        y = 775
+        for row in items:
+            if y < 40:
+                document.showPage()
+                document.setFont("Helvetica", 12)
+                document.drawString(40, 800, "Ordens de Servico")
+                y = 775
+            document.drawString(40, y,
                                 f"{row['id']} - {row['descricao'][:60]} - {row['status']}")
+            y -= 20
         document.save()
         return Response(output.getvalue(), mimetype="application/pdf",
                         headers={"Content-Disposition": f"attachment; filename={filename}"})
