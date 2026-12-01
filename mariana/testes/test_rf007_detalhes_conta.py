@@ -38,6 +38,8 @@
 import pytest
 from selenium.webdriver.common.by import By
 
+pytestmark = pytest.mark.mariana
+
 @pytest.fixture
 def ordem_servico(ui, lab):
     lab.reset("mariana_detalhes")
@@ -409,4 +411,4 @@ def test_os_servico_recorrente(ordem_servico):
 # # ---------------------------------------------------------------
 # 
 # # A consulta dos detalhes não deve alterar a OS nem a conta.
-# 
+#
