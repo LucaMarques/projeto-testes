@@ -1,5 +1,7 @@
 # Cenários de teste — Gestão de Ordens de Serviço do BVApp
 
+Para a entrega independente com testes escritos antes da aplicação, consulte [o mini projeto de OS](projeto_os/README.md). Ele roda na porta 5001 e mantém o trabalho compartilhado de Luca intacto.
+
 ## Apresentação
 
 Este repositório contém a documentação dos cenários de teste do módulo de Gestão de Ordens de Serviço do BVApp, elaborada para a disciplina de Verificação, Validação e Testes de Software.
