@@ -1,0 +1,12 @@
+﻿python.exe : test_salvar_e_carregar (test_arquivo_os.ArquivoOSTest.test_salvar_e_carregar) ... ok
+No linha:2 caractere:85
++ ... uivo_os.py; & 'C:\Program Files\PostgreSQL\18\pgAdmin 4\python\python ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_salvar_e_c...arregar) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+OK

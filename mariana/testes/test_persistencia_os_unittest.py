@@ -12,17 +12,17 @@ from app import create_app
 
 
 class PersistenciaOrdensTest(unittest.TestCase):
+    def cliente(self):
+        app = create_app()
+        client = app.test_client()
+        self.assertEqual(client.post("/api/session", json={"user_id": "G01"}).status_code, 200)
+        return app, client
+
     def test_criar_editar_excluir_persistem_apos_reinicio(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "ordens.json"
             with patch.dict(os.environ, {"BVAPP_ORDENS_JSON": str(path)}):
-                def cliente():
-                    app = create_app()
-                    client = app.test_client()
-                    self.assertEqual(client.post("/api/session", json={"user_id": "G01"}).status_code, 200)
-                    return app, client
-
-                app, client = cliente()
+                app, client = self.cliente()
                 data = app.extensions["lab_store"].data
                 payload = {"descricao": "Manutencao preventiva do painel",
                            "servico_id": next(iter(data["servicos"])),
@@ -33,13 +33,13 @@ class PersistenciaOrdensTest(unittest.TestCase):
                 self.assertEqual(response.status_code, 201, response.json)
                 order_id = response.json["id"]
                 self.assertIn(order_id, json.loads(path.read_text(encoding="utf-8")))
-                _, client = cliente()
+                _, client = self.cliente()
                 self.assertEqual(client.get(f"/api/v1/ordens_servico/{order_id}").status_code, 200)
                 response = client.put(f"/api/v1/ordens_servico/{order_id}", json={"descricao": "Manutencao corrigida do painel"})
                 self.assertEqual(response.status_code, 200, response.json)
-                _, client = cliente()
+                _, client = self.cliente()
                 self.assertEqual(client.get(f"/api/v1/ordens_servico/{order_id}").json["descricao"], "Manutencao corrigida do painel")
                 self.assertEqual(client.delete(f"/api/v1/ordens_servico/{order_id}", json={}).status_code, 200)
-                _, client = cliente()
+                _, client = self.cliente()
                 self.assertEqual(client.get(f"/api/v1/ordens_servico/{order_id}").status_code, 404)
                 self.assertTrue(json.loads(path.read_text(encoding="utf-8"))[order_id]["deletado"])

@@ -1,0 +1,33 @@
+﻿E
+=================================== ERRORS ====================================
+_______________ ERROR at setup of test_cadastrar_ordem_servico ________________
+.venv\Lib\site-packages\selenium\webdriver\common\driver_finder.py:67: in _binary_paths
+    output = SeleniumManager().binary_paths(self._to_args())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\selenium\webdriver\common\selenium_manager.py:55: in binary_paths
+    return self._run(args)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\selenium\webdriver\common\selenium_manager.py:159: in _run
+    raise WebDriverException(
+E   selenium.common.exceptions.WebDriverException: Message: Unsuccessful command executed: C:\Users\maria\Projetos\Testes\projeto-testes\projeto-testes\.venv\Lib\site-packages\selenium\webdriver\common\windows\selenium-manager.exe --browser MicrosoftEdge --language-binding python --output json; code: 65
+E   {'code': 65, 'message': 'error sending request for url (https://msedgedriver.microsoft.com/LATEST_RELEASE_158_WINDOWS): client error (Connect): tcp connect error: Foi feita uma tentativa de acesso a um soquete de uma maneira que � proibida pelas permiss�es de acesso. (os error 10013)', 'driver_path': '', 'browser_path': ''}
+
+The above exception was the direct cause of the following exception:
+conftest.py:77: in browser
+    driver = (webdriver.Edge if edge else webdriver.Chrome)(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\selenium\webdriver\edge\webdriver.py:45: in __init__
+    super().__init__(
+.venv\Lib\site-packages\selenium\webdriver\chromium\webdriver.py:50: in __init__
+    if finder.get_browser_path():
+       ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\selenium\webdriver\common\driver_finder.py:47: in get_browser_path
+    return self._binary_paths()["browser_path"]
+           ^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\selenium\webdriver\common\driver_finder.py:78: in _binary_paths
+    raise NoSuchDriverException(msg) from err
+E   selenium.common.exceptions.NoSuchDriverException: Message: Unable to obtain driver for MicrosoftEdge; For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors/driver_location
+=========================== short test summary info ===========================
+ERROR functional_tests/test_rf005_manter_ordem_servico.py::test_cadastrar_ordem_servico
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+26 deselected, 1 error in 0.56s

@@ -1,5 +1,7 @@
 # Cenários de teste — Gestão de Ordens de Serviço do BVApp
 
+O ciclo novo de persistência JSON, os comandos, as saídas reais e a revisão para Luca estão em [RESULTADOS_TDD.md](RESULTADOS_TDD.md).
+
 ## Apresentação
 
 Este repositório contém a documentação dos cenários de teste do módulo de Gestão de Ordens de Serviço do BVApp, elaborada para a disciplina de Verificação, Validação e Testes de Software.
