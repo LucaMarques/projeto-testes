@@ -49,3 +49,15 @@ class OrdensServicoTest(unittest.TestCase):
         self.assertEqual(page.status_code, 200)
         self.assertIn(b'id="ordens"', page.data)
         self.assertIn(b'id="form-ordem"', page.data)
+
+    def test_uc002_filtros_paginacao_e_pdf(self):
+        primeiro = self.criar()
+        self.criar(prestador_id="P02", data_prevista="2026-11-06")
+        self.criar(servico_id="S02", data_abertura="2026-11-03", data_prevista="2026-11-07")
+        query = "servico_id=S01&prestador_id=P01&data_abertura_inicio=2026-11-02&data_prevista_fim=2026-11-05&page=1&page_size=1"
+        response = self.client.get("/api/ordens?" + query)
+        self.assertEqual([row["id"] for row in response.json], [primeiro])
+        self.assertEqual(self.client.get("/api/ordens?" + query.replace("page=1", "page=2")).json, [])
+        pdf = self.client.get("/api/ordens/exportar/pdf?" + query)
+        self.assertEqual(pdf.status_code, 200)
+        self.assertTrue(pdf.data.startswith(b"%PDF"))
