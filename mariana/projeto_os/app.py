@@ -33,7 +33,9 @@ def create_app(path=None):
         return jsonify(error=message), status
 
     def validar(payload, old=None):
-        row = {**(old or {}), **payload}
+        allowed = ("descricao", "servico_id", "prestador_id", "custo",
+                   "data_abertura", "data_prevista")
+        row = {**(old or {}), **{key: value for key, value in payload.items() if key in allowed}}
         if not isinstance(row.get("descricao"), str) or len(row["descricao"].strip()) < 10:
             raise ValueError("Descrição deve ter ao menos 10 caracteres.")
         row["descricao"] = row["descricao"].strip()
