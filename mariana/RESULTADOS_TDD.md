@@ -19,7 +19,7 @@ Ambiente: Windows, Python 3.13.14 da instalação local do pgAdmin, Flask 3.1.3,
 | `[REFACTOR]` | `refactor-funcional.txt` | Extraído o cliente autenticado como auxiliar do teste; o mesmo teste passou. |
 | Unitário adicional | `unitario-final.txt` | 1 teste de salvar/carregar JSON passou; foi adicionado depois da implementação e não comprova TDD próprio. |
 
-Os testes Selenium de Mariana foram tentados. No Chrome, a aba caiu na preparação dos casos; os 61 erros são de infraestrutura do navegador. Uma tentativa isolada com Edge falhou por falta de driver (`selenium-edge.txt`). Nenhum desses erros comprova falha funcional. O frontend e a suíte integrada ainda precisam de execução em ambiente com navegador e driver funcionais.
+Os testes Selenium de Mariana foram tentados. No Chrome, a aba caiu na preparação dos casos; a tentativa isolada está em `selenium-chrome.txt` e a execução completa teve 61 erros de preparação. Uma tentativa isolada com Edge falhou por falta de driver (`selenium-edge.txt`). Nenhum desses erros comprova falha funcional. O frontend e a suíte integrada ainda precisam de execução em ambiente com navegador e driver funcionais.
 
 Em ambiente Python funcional, instale `requirements-test.txt`, execute `python -m unittest discover -s mariana/testes -v`, `python -m pytest -m mariana -v --headless` e `python -m pytest -q --headless`. `python run.py` usa `dados/ordens.json` para OS e `dados/servicos.json` para serviços. Não use dados pessoais reais.
 
