@@ -15,6 +15,13 @@ from flask import Flask, Response, jsonify, render_template, request
 SERVICOS = {"S01": "Limpeza de painéis", "S02": "Inspeção de inversores"}
 PRESTADORES = {"P01": "Equipe A", "P02": "Equipe B"}
 HOJE_DEMONSTRACAO = date(2026, 11, 1)
+ATIVOS = {"S01": [
+    {"id": "A01", "tipo": "Painel", "numero_serie": "PAINEL-001"},
+    {"id": "A02", "tipo": "Painel", "numero_serie": "PAINEL-002"},
+    {"id": "A03", "tipo": "Inversor", "numero_serie": "INVERSOR-001"}], "S02": []}
+TRANSICOES = {"Aberta": ["Em andamento", "Cancelada"],
+              "Em andamento": ["Concluída", "Atrasada"], "Concluída": [],
+              "Atrasada": [], "Cancelada": []}
 
 
 def create_app(path=None):
@@ -104,6 +111,19 @@ def create_app(path=None):
             items = items[(page - 1) * size:page * size]
         return items
 
+    def gerar_pdf(items, filename):
+        from reportlab.pdfgen import canvas
+        output = BytesIO()
+        document = canvas.Canvas(output)
+        document.setFont("Helvetica", 12)
+        document.drawString(40, 800, "Ordens de Servico")
+        for index, row in enumerate(items):
+            document.drawString(40, 775 - index * 20,
+                                f"{row['id']} - {row['descricao'][:60]} - {row['status']}")
+        document.save()
+        return Response(output.getvalue(), mimetype="application/pdf",
+                        headers={"Content-Disposition": f"attachment; filename={filename}"})
+
     @app.get("/")
     def inicio():
         return render_template("os.html", servicos=SERVICOS, prestadores=PRESTADORES)
@@ -153,6 +173,47 @@ def create_app(path=None):
             salvar(rows)
             return jsonify(rows[id])
 
+    @app.get("/api/ordens/indicadores")
+    def indicadores():
+        with lock:
+            rows = [row for row in carregar().values() if not row["deletado"]]
+        return jsonify({status: sum(row["status"] == status for row in rows)
+                        for status in ("Aberta", "Em andamento", "Concluída", "Atrasada")})
+
+    @app.get("/api/ordens/<id>/conta")
+    @app.get("/api/ordens/<id>/ativos")
+    def relacoes(id):
+        with lock:
+            row = carregar().get(id)
+        if not row or row["deletado"]:
+            return erro("Ordem de Serviço não encontrada.", 404)
+        if request.path.endswith("/conta"):
+            return jsonify(None)
+        return jsonify(ATIVOS[row["servico_id"]])
+
+    @app.patch("/api/ordens/<id>/status")
+    def status(id):
+        with lock:
+            rows = carregar()
+            row = rows.get(id)
+            if not row or row["deletado"]:
+                return erro("Ordem de Serviço não encontrada.", 404)
+            payload = request.get_json(silent=True) or {}
+            target = payload.get("status")
+            if target not in TRANSICOES.get(row["status"], []):
+                return erro("Transição de status não permitida.", 409)
+            row["status"] = target
+            salvar(rows)
+            return jsonify(row)
+
+    @app.get("/api/ordens/<id>/export")
+    def exportar_individual(id):
+        with lock:
+            row = carregar().get(id)
+        if not row or row["deletado"]:
+            return erro("Ordem de Serviço não encontrada.", 404)
+        return gerar_pdf([row], f"ordem_servico_{id}.pdf")
+
     @app.get("/api/ordens/exportar/<formato>")
     def exportar(formato):
         if formato not in ("csv", "pdf"):
@@ -165,17 +226,7 @@ def create_app(path=None):
         if not items:
             return erro("Não há dados disponíveis para exportação.", 422)
         if formato == "pdf":
-            from reportlab.pdfgen import canvas
-            output = BytesIO()
-            document = canvas.Canvas(output)
-            document.setFont("Helvetica", 12)
-            document.drawString(40, 800, "Ordens de Servico")
-            for index, row in enumerate(items):
-                document.drawString(40, 775 - index * 20,
-                                    f"{row['id']} - {row['descricao'][:60]} - {row['status']}")
-            document.save()
-            return Response(output.getvalue(), mimetype="application/pdf",
-                            headers={"Content-Disposition": "attachment; filename=ordens_servico.pdf"})
+            return gerar_pdf(items, "ordens_servico.pdf")
         output = io.StringIO()
         fields = {"ID": "id", "Descrição": "descricao", "Serviço": "servico_id", "Prestador": "prestador_id",
                   "Custo": "custo", "Abertura": "data_abertura", "Prevista": "data_prevista", "Status": "status"}
