@@ -1,9 +1,6 @@
 """Miniaplicação independente de OS de Mariana, com arquivo JSON."""
 import csv
 import io
-import json
-import os
-import tempfile
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from io import BytesIO
@@ -11,6 +8,7 @@ from pathlib import Path
 from threading import RLock
 
 from flask import Flask, Response, jsonify, render_template, request
+from .storage import OrderFile
 
 SERVICOS = {"S01": "Limpeza de painéis", "S02": "Inspeção de inversores"}
 PRESTADORES = {"P01": "Equipe A", "P02": "Equipe B"}
@@ -27,30 +25,9 @@ TRANSICOES = {"Aberta": ["Em andamento", "Cancelada"],
 def create_app(path=None):
     app = Flask(__name__, template_folder="templates", static_folder="static")
     arquivo = Path(path) if path else Path(__file__).resolve().parent / "dados" / "ordens.json"
+    storage = OrderFile(arquivo)
     lock = RLock()
-
-    def carregar():
-        if not arquivo.exists():
-            return {}
-        rows = json.loads(arquivo.read_text(encoding="utf-8"))
-        if not isinstance(rows, dict):
-            raise ValueError("Arquivo JSON inválido.")
-        return rows
-
-    def salvar(rows):
-        arquivo.parent.mkdir(parents=True, exist_ok=True)
-        temporary = None
-        try:
-            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=arquivo.parent,
-                                             prefix=".ordens-", suffix=".tmp", delete=False) as stream:
-                temporary = stream.name
-                json.dump(rows, stream, ensure_ascii=False, indent=2)
-                stream.flush()
-                os.fsync(stream.fileno())
-            os.replace(temporary, arquivo)
-        finally:
-            if temporary and os.path.exists(temporary):
-                os.unlink(temporary)
+    carregar, salvar = storage.load, storage.save
 
     def erro(message, status=400):
         return jsonify(error=message), status
