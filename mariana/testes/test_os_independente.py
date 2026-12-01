@@ -61,3 +61,28 @@ class OrdensServicoTest(unittest.TestCase):
         pdf = self.client.get("/api/ordens/exportar/pdf?" + query)
         self.assertEqual(pdf.status_code, 200)
         self.assertTrue(pdf.data.startswith(b"%PDF"))
+
+    def test_uc003_uc004_detalhes_conta_e_ativos(self):
+        id = self.criar()
+        self.assertIsNone(self.client.get(f"/api/ordens/{id}/conta").json)
+        ativos = self.client.get(f"/api/ordens/{id}/ativos")
+        self.assertEqual(ativos.status_code, 200)
+        self.assertEqual([a["id"] for a in ativos.json], ["A01", "A02", "A03"])
+
+    def test_uc005_uc006_status_e_pdf_individual(self):
+        id = self.criar()
+        changed = self.client.patch(f"/api/ordens/{id}/status", json={"status": "Em andamento"})
+        self.assertEqual(changed.status_code, 200)
+        self.assertEqual(create_app(self.path).test_client().get(f"/api/ordens/{id}").json["status"], "Em andamento")
+        self.assertEqual(self.client.patch(f"/api/ordens/{id}/status", json={"status": "Aberta"}).status_code, 409)
+        pdf = self.client.get(f"/api/ordens/{id}/export")
+        self.assertEqual(pdf.status_code, 200)
+        self.assertTrue(pdf.data.startswith(b"%PDF"))
+
+    def test_uc007_indicadores(self):
+        self.criar()
+        self.criar(data_abertura="2026-10-30", data_prevista="2026-11-05")
+        indicators = self.client.get("/api/ordens/indicadores")
+        self.assertEqual(indicators.status_code, 200)
+        self.assertEqual(indicators.json["Aberta"], 1)
+        self.assertEqual(indicators.json["Em andamento"], 1)
