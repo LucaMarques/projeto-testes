@@ -6,6 +6,7 @@ import os
 import tempfile
 from datetime import date
 from decimal import Decimal, InvalidOperation
+from io import BytesIO
 from pathlib import Path
 from threading import RLock
 
@@ -78,11 +79,30 @@ def create_app(path=None):
             value = request.args.get(field)
             if value:
                 items = [row for row in items if row[field] == value]
+        for field in ("data_abertura", "data_prevista"):
+            start = request.args.get(field + "_inicio")
+            end = request.args.get(field + "_fim")
+            if start and end and start > end:
+                raise ValueError("Período inválido.")
+            if start:
+                items = [row for row in items if row[field] >= start]
+            if end:
+                items = [row for row in items if row[field] <= end]
         order = request.args.get("order_by", "id")
         direction = request.args.get("order_dir", "asc")
         if order not in ("id", "data_prevista") or direction not in ("asc", "desc"):
             raise ValueError("Ordenação inválida.")
-        return sorted(items, key=lambda row: row[order], reverse=direction == "desc")
+        items.sort(key=lambda row: row[order], reverse=direction == "desc")
+        if request.endpoint != "exportar" and request.args.get("page"):
+            try:
+                page = int(request.args["page"])
+                size = int(request.args.get("page_size", 10))
+                if page < 1 or size < 1 or size > 200:
+                    raise ValueError()
+            except ValueError as exc:
+                raise ValueError("Paginação inválida.") from exc
+            items = items[(page - 1) * size:page * size]
+        return items
 
     @app.get("/")
     def inicio():
@@ -135,7 +155,7 @@ def create_app(path=None):
 
     @app.get("/api/ordens/exportar/<formato>")
     def exportar(formato):
-        if formato != "csv":
+        if formato not in ("csv", "pdf"):
             return erro("Formato não suportado.")
         with lock:
             try:
@@ -144,6 +164,18 @@ def create_app(path=None):
                 return erro(str(exc))
         if not items:
             return erro("Não há dados disponíveis para exportação.", 422)
+        if formato == "pdf":
+            from reportlab.pdfgen import canvas
+            output = BytesIO()
+            document = canvas.Canvas(output)
+            document.setFont("Helvetica", 12)
+            document.drawString(40, 800, "Ordens de Servico")
+            for index, row in enumerate(items):
+                document.drawString(40, 775 - index * 20,
+                                    f"{row['id']} - {row['descricao'][:60]} - {row['status']}")
+            document.save()
+            return Response(output.getvalue(), mimetype="application/pdf",
+                            headers={"Content-Disposition": "attachment; filename=ordens_servico.pdf"})
         output = io.StringIO()
         fields = {"ID": "id", "Descrição": "descricao", "Serviço": "servico_id", "Prestador": "prestador_id",
                   "Custo": "custo", "Abertura": "data_abertura", "Prevista": "data_prevista", "Status": "status"}
