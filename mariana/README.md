@@ -2,6 +2,8 @@
 
 Para a entrega independente com testes escritos antes da aplicação, consulte [o mini projeto de OS](projeto_os/README.md). Ele roda na porta 5001 e mantém o trabalho compartilhado de Luca intacto.
 
+Consulte também o [plano TDD](PLANO_TDD.md), os [requisitos](requisitos/requisitos-funcionais.md), a [rastreabilidade](docs/rastreabilidade.md) e os [resultados reais](testes/resultados/README.md). Os testes Selenium de UC002 fornecidos por Mariana estão em [test_rf006_consultar_filtrar_exportar.py](testes/test_rf006_consultar_filtrar_exportar.py), com 22 casos aprovados após a reorganização.
+
 ## Apresentação
 
 Este repositório contém a documentação dos cenários de teste do módulo de Gestão de Ordens de Serviço do BVApp, elaborada para a disciplina de Verificação, Validação e Testes de Software.
@@ -31,30 +33,33 @@ Cada cenário apresenta ações do ator e respostas esperadas do sistema. Quando
 Os cenários estão em arquivos individuais, identificados de UC001 a UC007. O UC001 reúne as operações de cadastro, consulta, edição e remoção; os demais detalham funcionalidades e situações complementares.
 
 ```text
-projeto-testes/
-├── mariana/
-│   ├── README.md
-│   └── cenarios.md
-└── functional_tests/
-    ├── __init__.py
-    ├── test_rf005_manter_ordem_servico.py
-    ├── test_rf006_consultar_filtrar_exportar.py
-    ├── test_rf007_detalhes_conta.py
-    ├── test_rf008_ativos_associados.py
-    ├── test_rf009_confirmacao_status.py
-    ├── test_rf010_exportacao_individual.py
-    ├── test_rf011_gestao_rapida.py
+mariana/
+  README.md
+  cenarios.md
+  PLANO_TDD.md
+  requisitos/
+  docs/
+  projeto_os/
+  testes/
+    resultados/
+    test_rf005_manter_ordem_servico.py
+    test_rf006_consultar_filtrar_exportar.py
+    test_rf007_detalhes_conta.py
+    test_rf008_ativos_associados.py
+    test_rf009_confirmacao_status.py
+    test_rf010_exportacao_individual.py
+    test_rf011_gestao_rapida.py
 ```
 
 | Caso de uso | Funcionalidade | Arquivo |
 | --- | --- | --- |
-| UC001 | Manter Ordem de Serviço | [test_rf005_manter_ordem_servico.py](../functional_tests/test_rf005_manter_ordem_servico.py) |
-| UC002 | Consultar, filtrar e exportar Ordens de Serviço | [test_rf006_consultar_filtrar_exportar.py](../functional_tests/test_rf006_consultar_filtrar_exportar.py) |
-| UC003 | Visualizar detalhes da OS e consultar a conta associada | [test_rf007_detalhes_conta.py](../functional_tests/test_rf007_detalhes_conta.py) |
-| UC004 | Visualizar ativos associados à Ordem de Serviço | [test_rf008_ativos_associados.py](../functional_tests/test_rf008_ativos_associados.py) |
-| UC005 | Confirmar ou cancelar a alteração de status da OS | [test_rf009_confirmacao_status.py](../functional_tests/test_rf009_confirmacao_status.py) |
-| UC006 | Exportar o PDF individual de uma Ordem de Serviço | [test_rf010_exportacao_individual.py](../functional_tests/test_rf010_exportacao_individual.py) |
-| UC007 | Consultar indicadores e acessar listagens pela Gestão rápida | [test_rf011_gestao_rapida.py](../functional_tests/test_rf011_gestao_rapida.py) |
+| UC001 | Manter Ordem de Serviço | [test_rf005_manter_ordem_servico.py](testes/test_rf005_manter_ordem_servico.py) |
+| UC002 | Consultar, filtrar e exportar Ordens de Serviço | [test_rf006_consultar_filtrar_exportar.py](testes/test_rf006_consultar_filtrar_exportar.py) |
+| UC003 | Visualizar detalhes da OS e consultar a conta associada | [test_rf007_detalhes_conta.py](testes/test_rf007_detalhes_conta.py) |
+| UC004 | Visualizar ativos associados à Ordem de Serviço | [test_rf008_ativos_associados.py](testes/test_rf008_ativos_associados.py) |
+| UC005 | Confirmar ou cancelar a alteração de status da OS | [test_rf009_confirmacao_status.py](testes/test_rf009_confirmacao_status.py) |
+| UC006 | Exportar o PDF individual de uma Ordem de Serviço | [test_rf010_exportacao_individual.py](testes/test_rf010_exportacao_individual.py) |
+| UC007 | Consultar indicadores e acessar listagens pela Gestão rápida | [test_rf011_gestao_rapida.py](testes/test_rf011_gestao_rapida.py) |
 
 Consulte também o [README dos cenários funcionais](cenarios.md).
 
@@ -94,13 +99,13 @@ Os arquivos listam os critérios de aceitação relacionados a cada caso de uso.
 - **Python:** extensão usada para organizar os arquivos documentais.
 - **Git e GitHub:** versionamento e disponibilização do projeto.
 
-Os arquivos UC001, UC005, UC006 e UC007 combinam os cenários comentados com testes Selenium executáveis. Os demais ainda contêm somente a especificação dos cenários.
+Os arquivos UC001, UC002, UC005, UC006 e UC007 combinam os cenários comentados com testes Selenium executáveis. UC003 e UC004 ainda contêm somente a especificação dos cenários para a aplicação integrada.
 
 Para executar os testes automatizados, use `python -m pytest -m mariana -v` após instalar `requirements-test.txt`.
 
 ## Escopo da entrega
 
-Esta entrega inclui a especificação dos sete cenários e a automação de UC001, UC005, UC006 e UC007 para a aplicação didática deste repositório. A execução depende de Python e do navegador instalados.
+Esta entrega inclui a especificação dos sete cenários, os testes Selenium de UC001, UC002, UC005, UC006 e UC007 para a aplicação integrada e os testes da aplicação independente. A execução depende de Python e do navegador instalados.
 
 ## Responsável
 
@@ -116,12 +121,12 @@ Os sete arquivos de Mariana usam RF005 a RF011 na nomenclatura, continuando a nu
 
 | Identificador local | Caso original | Arquivo |
 | --- | --- | --- |
-| RF005 | UC001 | [test_rf005_manter_ordem_servico.py](../functional_tests/test_rf005_manter_ordem_servico.py) |
-| RF006 | UC002 | [test_rf006_consultar_filtrar_exportar.py](../functional_tests/test_rf006_consultar_filtrar_exportar.py) |
-| RF007 | UC003 | [test_rf007_detalhes_conta.py](../functional_tests/test_rf007_detalhes_conta.py) |
-| RF008 | UC004 | [test_rf008_ativos_associados.py](../functional_tests/test_rf008_ativos_associados.py) |
-| RF009 | UC005 | [test_rf009_confirmacao_status.py](../functional_tests/test_rf009_confirmacao_status.py) |
-| RF010 | UC006 | [test_rf010_exportacao_individual.py](../functional_tests/test_rf010_exportacao_individual.py) |
-| RF011 | UC007 | [test_rf011_gestao_rapida.py](../functional_tests/test_rf011_gestao_rapida.py) |
+| RF005 | UC001 | [test_rf005_manter_ordem_servico.py](testes/test_rf005_manter_ordem_servico.py) |
+| RF006 | UC002 | [test_rf006_consultar_filtrar_exportar.py](testes/test_rf006_consultar_filtrar_exportar.py) |
+| RF007 | UC003 | [test_rf007_detalhes_conta.py](testes/test_rf007_detalhes_conta.py) |
+| RF008 | UC004 | [test_rf008_ativos_associados.py](testes/test_rf008_ativos_associados.py) |
+| RF009 | UC005 | [test_rf009_confirmacao_status.py](testes/test_rf009_confirmacao_status.py) |
+| RF010 | UC006 | [test_rf010_exportacao_individual.py](testes/test_rf010_exportacao_individual.py) |
+| RF011 | UC007 | [test_rf011_gestao_rapida.py](testes/test_rf011_gestao_rapida.py) |
 
 Fonte: [repositório de Mariana](https://github.com/fariassmari/bvapp-cenarios-gestao-ordens-servico).
