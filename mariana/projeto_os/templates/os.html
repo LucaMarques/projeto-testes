@@ -13,6 +13,11 @@
 <button type="submit">Salvar OS</button><button type="reset">Limpar formulário</button></form>
 <section><h2>Consultar e exportar</h2><label>Buscar ID <input id="busca"></label>
 <label>Status <select id="status"><option value="">Todos</option><option>Aberta</option><option>Em andamento</option><option>Atrasada</option></select></label>
-<button id="consultar" type="button">Consultar</button><button id="exportar" type="button">Exportar CSV</button>
+<label>Serviço <select id="servico_id"><option value="">Todos</option>{% for id, nome in servicos.items() %}<option value="{{ id }}">{{ nome }}</option>{% endfor %}</select></label>
+<label>Prestador <select id="prestador_id"><option value="">Todos</option>{% for id, nome in prestadores.items() %}<option value="{{ id }}">{{ nome }}</option>{% endfor %}</select></label>
+<label>Abertura a partir de <input id="data_abertura_inicio" type="date"></label>
+<label>Prevista até <input id="data_prevista_fim" type="date"></label>
+<button id="consultar" type="button">Consultar</button><button id="exportar" type="button">Exportar CSV</button><button id="exportar-pdf" type="button">Exportar PDF</button>
+<p id="indicadores" aria-live="polite"></p>
 <table id="ordens"><thead><tr><th>ID</th><th>Descrição</th><th>Serviço</th><th>Prestador</th><th>Custo</th><th>Status</th><th>Ações</th></tr></thead><tbody></tbody></table></section></main>
 <script src="{{ url_for('static', filename='os.js') }}" defer></script></html>

@@ -1,0 +1,24 @@
+﻿python.exe : test_interface_apresenta_formulario_e_listagem 
+(test_os_independente.OrdensServicoTest.test_interface_apresenta_formulario_e_listagem) ... ok
+No linha:2 caractere:1
++ & 'C:\Program Files\PostgreSQL\18\pgAdmin 4\python\python.exe' -c "im ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_interface_...istagem) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_interface_oferece_filtros_pdf_e_indicadores 
+(test_os_independente.OrdensServicoTest.test_interface_oferece_filtros_pdf_e_indicadores) ... ok
+test_uc001_crud_persistente (test_os_independente.OrdensServicoTest.test_uc001_crud_persistente) ... ok
+test_uc002_consultar_filtrar_e_exportar_csv 
+(test_os_independente.OrdensServicoTest.test_uc002_consultar_filtrar_e_exportar_csv) ... ok
+test_uc002_filtros_paginacao_e_pdf (test_os_independente.OrdensServicoTest.test_uc002_filtros_paginacao_e_pdf) ... ok
+test_uc003_uc004_detalhes_conta_e_ativos 
+(test_os_independente.OrdensServicoTest.test_uc003_uc004_detalhes_conta_e_ativos) ... ok
+test_uc005_uc006_status_e_pdf_individual 
+(test_os_independente.OrdensServicoTest.test_uc005_uc006_status_e_pdf_individual) ... ok
+test_uc007_indicadores (test_os_independente.OrdensServicoTest.test_uc007_indicadores) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.298s
+
+OK
