@@ -33,6 +33,15 @@ class OrdensServicoTest(unittest.TestCase):
         self.assertEqual(self.client.delete(f"/api/ordens/{id}").status_code, 200)
         self.assertEqual(create_app(self.path).test_client().get(f"/api/ordens/{id}").status_code, 404)
 
+    def test_uc001_edicao_nao_altera_id_ou_status_por_payload(self):
+        id = self.criar()
+        response = self.client.put(f"/api/ordens/{id}", json={"id": "OS-9999", "status": "Concluída",
+                                                            "descricao": "Limpeza revisada dos paineis"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json["id"], id)
+        self.assertEqual(response.json["status"], "Aberta")
+        self.assertEqual(self.client.get(f"/api/ordens/{id}").json["id"], id)
+
     def test_uc002_consultar_filtrar_e_exportar_csv(self):
         id = self.criar()
         self.criar(descricao="Inspecao preventiva no inversor", prestador_id="P02")
