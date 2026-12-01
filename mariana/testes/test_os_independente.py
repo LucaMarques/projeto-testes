@@ -86,3 +86,10 @@ class OrdensServicoTest(unittest.TestCase):
         self.assertEqual(indicators.status_code, 200)
         self.assertEqual(indicators.json["Aberta"], 1)
         self.assertEqual(indicators.json["Em andamento"], 1)
+
+    def test_interface_oferece_filtros_pdf_e_indicadores(self):
+        page = self.client.get("/")
+        for control in (b'id="servico_id"', b'id="prestador_id"',
+                        b'id="data_abertura_inicio"', b'id="data_prevista_fim"',
+                        b'id="exportar-pdf"', b'id="indicadores"'):
+            self.assertIn(control, page.data)

@@ -1,0 +1,53 @@
+﻿python.exe : test_interface_apresenta_formulario_e_listagem 
+(test_os_independente.OrdensServicoTest.test_interface_apresenta_formulario_e_listagem) ... ok
+No linha:2 caractere:1
++ & 'C:\Program Files\PostgreSQL\18\pgAdmin 4\python\python.exe' -c "im ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_interface_...istagem) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_interface_oferece_filtros_pdf_e_indicadores 
+(test_os_independente.OrdensServicoTest.test_interface_oferece_filtros_pdf_e_indicadores) ... FAIL
+test_uc001_crud_persistente (test_os_independente.OrdensServicoTest.test_uc001_crud_persistente) ... ok
+test_uc002_consultar_filtrar_e_exportar_csv 
+(test_os_independente.OrdensServicoTest.test_uc002_consultar_filtrar_e_exportar_csv) ... ok
+test_uc002_filtros_paginacao_e_pdf (test_os_independente.OrdensServicoTest.test_uc002_filtros_paginacao_e_pdf) ... ok
+test_uc003_uc004_detalhes_conta_e_ativos 
+(test_os_independente.OrdensServicoTest.test_uc003_uc004_detalhes_conta_e_ativos) ... ok
+test_uc005_uc006_status_e_pdf_individual 
+(test_os_independente.OrdensServicoTest.test_uc005_uc006_status_e_pdf_individual) ... ok
+test_uc007_indicadores (test_os_independente.OrdensServicoTest.test_uc007_indicadores) ... ok
+
+======================================================================
+FAIL: test_interface_oferece_filtros_pdf_e_indicadores 
+(test_os_independente.OrdensServicoTest.test_interface_oferece_filtros_pdf_e_indicadores)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\maria\Projetos\Testes\projeto-testes\projeto-testes\mariana\testes\test_os_independente.py", line 95, 
+in test_interface_oferece_filtros_pdf_e_indicadores
+    self.assertIn(control, page.data)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'id="servico_id"' not found in b'<!doctype html>\n<html lang="pt-BR"><meta charset="utf-8"><meta 
+name="viewport" content="width=device-width, initial-scale=1">\n<title>Ordens de servi\xc3\xa7o \xe2\x80\x94 
+Mariana</title>\n<link rel="stylesheet" href="/static/os.css">\n<main><h1>Ordens de servi\xc3\xa7o</h1><p 
+id="mensagem" role="status"></p>\n<form id="form-ordem"><h2>Cadastrar ou editar OS</h2><input type="hidden" 
+name="id">\n<label>Descri\xc3\xa7\xc3\xa3o <input name="descricao" minlength="10" 
+required></label>\n<label>Servi\xc3\xa7o <select name="servico_id"><option value="S01">Limpeza de 
+pain\xc3\xa9is</option><option value="S02">Inspe\xc3\xa7\xc3\xa3o de 
+inversores</option></select></label>\n<label>Prestador <select name="prestador_id"><option value="P01">Equipe 
+A</option><option value="P02">Equipe B</option></select></label>\n<label>Custo <input name="custo" type="number" 
+min="0.01" step="0.01" required></label>\n<label>Abertura <input name="data_abertura" type="date" 
+required></label>\n<label>Prevista <input name="data_prevista" type="date" required></label>\n<button 
+type="submit">Salvar OS</button><button type="reset">Limpar formul\xc3\xa1rio</button></form>\n<section><h2>Consultar 
+e exportar</h2><label>Buscar ID <input id="busca"></label>\n<label>Status <select id="status"><option 
+value="">Todos</option><option>Aberta</option><option>Em 
+andamento</option><option>Atrasada</option></select></label>\n<button id="consultar" 
+type="button">Consultar</button><button id="exportar" type="button">Exportar CSV</button>\n<table id="ordens"><thead><t
+r><th>ID</th><th>Descri\xc3\xa7\xc3\xa3o</th><th>Servi\xc3\xa7o</th><th>Prestador</th><th>Custo</th><th>Status</th><th>
+A\xc3\xa7\xc3\xb5es</th></tr></thead><tbody></tbody></table></section></main>\n<script src="/static/os.js" 
+defer></script></html>'
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.232s
+
+FAILED (failures=1)
