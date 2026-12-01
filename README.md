@@ -4,7 +4,7 @@ Os testes de Luca ficam em [luca/testes](luca/testes/), os de Mariana em [marian
 
 ## Aplicação para a atividade
 
-O projeto inclui uma versão didática local do BVapp, com **Flask e dados fictícios**. Os serviços são persistidos em JSON ao iniciar por `run.py`; os demais dados permanecem em memória. Não precisa de Docker nem banco de dados. Os testes de Luca estão automatizados com Selenium e pytest; Mariana também possui testes automatizados, e os cenários dos outros integrantes permanecem documentais.
+O projeto inclui uma versão didática integrada do BVapp, com **Flask e dados fictícios**. A mesma aplicação apresenta Serviços, Ordens de Serviço e Alertas. Ao iniciar por `run.py`, serviços e ordens são persistidos em arquivos JSON; os demais dados permanecem em memória. Não precisa de Docker nem banco de dados. Os testes de Luca e Mariana estão automatizados com Selenium e pytest; os cenários dos outros integrantes permanecem documentais.
 
 ```powershell
 python -m venv .venv
@@ -12,7 +12,11 @@ python -m venv .venv
 .\.venv\Scripts\python.exe run.py
 ```
 
-Abra <http://127.0.0.1:5000> e escolha uma identidade fictícia. Em **Preparar ambiente**, restaure a massa do cenário, ajuste o relógio e as permissões ou prepare falhas controladas. O arquivo `dados/servicos.json` mantém serviços entre reinícios; os demais dados voltam à massa inicial. Preparar outra massa altera os dados em memória, e uma operação posterior de escrita em serviços salva a massa corrente no arquivo. Use esse laboratório apenas com dados descartáveis.
+Abra <http://127.0.0.1:5000> e escolha uma identidade fictícia. Em **Preparar ambiente**, restaure a massa do cenário, ajuste o relógio e as permissões ou prepare falhas controladas. Os arquivos `dados/servicos.json` e `dados/ordens.json` mantêm serviços e ordens entre reinícios; os demais dados voltam à massa inicial. Preparar outra massa altera os dados em memória, e uma operação posterior de escrita salva a massa corrente do respectivo módulo no arquivo. Use esse laboratório apenas com dados descartáveis.
+
+As regras de manutenção de serviços ficam em [luca_services.py](app/luca_services.py) e a persistência em [luca_storage.py](app/luca_storage.py). As regras de manutenção de ordens usadas pela aplicação integrada ficam em [mariana_orders.py](app/mariana_orders.py) e a persistência reutiliza [storage.py](mariana/projeto_os/storage.py), da aplicação independente de Mariana. As rotas, a interface, os dados de apoio e parte das regras continuam compartilhados em [app/](app/); essa organização identifica responsabilidades e não atribui automaticamente toda a autoria de um arquivo a uma pessoa.
+
+O mini projeto em [mariana/projeto_os/](mariana/projeto_os/) permanece disponível para reproduzir os testes e o histórico de TDD de Mariana. Para a demonstração conjunta, use a aplicação integrada iniciada por `run.py`.
 
 A aplicação inclui serviços, ordens de serviço, contas/ativos de apoio, exportações PDF/CSV, alertas automáticos, leitura por destinatário e evidências de auditoria e envio.
 

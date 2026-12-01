@@ -1,8 +1,8 @@
 # Ambiente didático do BVapp
 
-Aplicação local destinada aos cenários de Luca, Mariana e Ryan. Usa Flask e HTML/CSS/JavaScript. Ao iniciar por `run.py`, os serviços são persistidos em `dados/servicos.json`; os demais dados ficam em memória e voltam à demonstração ao reiniciar. Não exige Docker, PostgreSQL, Redis, Celery, Next.js ou serviços externos. O PDF é gerado pelo ReportLab, e o CSV usa UTF-8 com BOM e delimitador `;`.
+Aplicação local destinada aos cenários de Luca, Mariana e Ryan. Usa Flask e HTML/CSS/JavaScript. Ao iniciar por `run.py`, serviços e ordens são persistidos em `dados/servicos.json` e `dados/ordens.json`; os demais dados ficam em memória e voltam à demonstração ao reiniciar. Não exige Docker, PostgreSQL, Redis, Celery, Next.js ou serviços externos. O PDF é gerado pelo ReportLab, e o CSV usa UTF-8 com BOM e delimitador `;`.
 
-O laboratório altera a massa em memória: uma operação de escrita posterior em serviços grava a massa corrente no JSON. A persistência abrange apenas serviços; configurações, auditoria e dados dos demais módulos não são persistidos. A suíte de Luca cria instâncias isoladas sem arquivo persistente, exceto no teste específico que usa um arquivo temporário.
+O laboratório altera a massa em memória: uma operação de escrita posterior em serviços ou ordens grava a massa corrente do respectivo módulo no JSON. Configurações, auditoria e dados dos demais módulos não são persistidos. Use massas descartáveis: restaurações diferentes das massas padrão podem criar vínculos com dados de apoio que voltam ao padrão após o reinício. As suítes criam instâncias isoladas sem arquivo persistente, exceto nos testes específicos que usam arquivos temporários.
 
 Esta aplicação é uma adaptação para a atividade, não uma execução do BVapp de produção. Os quatro arquivos de Luca em [luca/testes](../luca/testes/) possuem testes Selenium executáveis, preservando os cenários comentados. Mariana também possui testes executáveis; os cenários de Ryan e Thatyane são documentais. Veja [execução e cobertura dos testes de Luca](selenium-luca.md).
 

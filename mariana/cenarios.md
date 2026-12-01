@@ -1,6 +1,6 @@
 # Cenários de testes funcionais
 
-Este diretório documenta os sete cenários do módulo de Gestão de Ordens de Serviço do BVapp. Os arquivos UC001, UC002, UC005, UC006 e UC007 em `mariana/testes/` têm testes Selenium; UC003 e UC004 permanecem como especificação comentada para a aplicação integrada. A aplicação independente tem testes próprios em `test_os_independente.py` e `test_os_navegador.py`.
+Este diretório documenta os sete cenários do módulo de Gestão de Ordens de Serviço do BVapp. Todos os arquivos UC001 a UC007 em `mariana/testes/` têm testes Selenium para a aplicação integrada. A aplicação independente tem testes próprios em `test_os_independente.py` e `test_os_navegador.py`; a integração de persistência possui verificações próprias.
 
 ## Casos contemplados
 

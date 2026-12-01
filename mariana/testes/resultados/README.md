@@ -14,9 +14,17 @@ A primeira tentativa (`uc002-execucao.txt`) teve erro de infraestrutura na sess�
 
 Após mover os cenários para `mariana/testes/`, a suíte integrada de Mariana foi executada com o mesmo ChromeDriver e retornou **96 passed, 183 deselected in 211.48s**. A saída está em `suite-integrada.txt`. O comando de reprodução é `python -m pytest -m mariana -q --headless --driver-path .cache/selenium/chromedriver/win64/158.0.8127.88/chromedriver.exe`; neste computador o pytest foi chamado pelo Python 3.13 do pgAdmin com os pacotes da `.venv` adicionados ao caminho de módulos.
 
+Na revisão da documentação, os testes de UC003 e UC004 foram executados novamente com Python 3.15.2 e ChromeDriver 158: **13 passaram em 34,15 segundos**. Comando na raiz, usando o driver compatível desta máquina:
+
+```powershell
+python -m pytest mariana/testes/test_rf007_detalhes_conta.py mariana/testes/test_rf008_ativos_associados.py --headless -q -p no:cacheprovider --driver-path .cache/selenium/chromedriver/win64/158.0.8127.88/chromedriver.exe --basetemp=.cache/pytest-revisao-documentacao
+```
+
+As verificações de [persistência integrada](../test_integracao_persistencia.py) exercitam a ligação entre serviço e OS após reinicialização e a falha ao gravar a ordem. Elas fazem parte do trabalho de integração posterior aos registros TDD da aplicação independente.
+
 ## Aplicação independente
 
-Os arquivos `red-*.txt`, `green-*.txt` e `refactor-*.txt` guardam as falhas funcionais e as reexecuções de cada ciclo descrito em [PLANO_TDD](../../PLANO_TDD.md). A execução final de `test_os_*.py` teve **11 testes aprovados**, incluindo dois Selenium, em `refactor-edicao.txt`.
+Os arquivos `red-*.txt`, `green-*.txt` e `refactor-*.txt` guardam as falhas funcionais e as reexecuções de cada ciclo descrito em [PLANO_TDD](../../PLANO_TDD.md). A execução registrada em `refactor-edicao.txt` teve **11 testes aprovados**, incluindo dois Selenium; posteriormente foi acrescentado um teste de PDF com múltiplas páginas.
 
 Com Python e dependências instaladas, execute na raiz:
 

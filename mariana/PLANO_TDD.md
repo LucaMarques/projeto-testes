@@ -4,7 +4,7 @@ Responsável: Mariana. Módulo: Gestão de Ordens de Serviço. Branch: `mariana-
 
 ## Estado antes desta branch
 
-A aplicação integrada já tinha backend, frontend e operações de OS. Os cenários UC001–UC007 já estavam documentados em `functional_tests/`; UC001, UC005, UC006 e UC007 tinham testes Selenium anteriores. Esses comportamentos não são apresentados como resultado de TDD novo. O arquivo UC002 enviado por Mariana foi incorporado e reorganizado com os fluxos correspondentes; também não é apresentado como TDD histórico desta branch.
+A aplicação integrada já tinha backend, frontend e operações de OS. Os cenários UC001–UC007 já estavam documentados em `functional_tests/`; UC001 e UC003–UC007 tinham testes Selenium anteriores. Esses comportamentos não são apresentados como resultado de TDD novo. O arquivo UC002 enviado por Mariana foi incorporado e reorganizado com os fluxos correspondentes; também não é apresentado como TDD histórico desta branch.
 
 ## Ciclos novos na aplicação independente
 

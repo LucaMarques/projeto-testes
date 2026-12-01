@@ -1,6 +1,6 @@
 # Cenários de teste — Gestão de Ordens de Serviço do BVApp
 
-Para a entrega independente com testes escritos antes da aplicação, consulte [o mini projeto de OS](projeto_os/README.md). Ele roda na porta 5001 e mantém o trabalho compartilhado de Luca intacto.
+Para a demonstração conjunta, use a aplicação integrada iniciada por `run.py` na raiz, na porta 5000. O [mini projeto de OS](projeto_os/README.md) permanece disponível separadamente na porta 5001 para reproduzir os ciclos de TDD e os testes próprios de Mariana. A aplicação integrada reutiliza seu armazenamento JSON de ordens; as interfaces e rotas são distintas.
 
 Consulte também o [plano TDD](PLANO_TDD.md), os [requisitos](requisitos/requisitos-funcionais.md), a [rastreabilidade](docs/rastreabilidade.md) e os [resultados reais](testes/resultados/README.md). Os testes Selenium de UC002 fornecidos por Mariana estão em [test_rf006_consultar_filtrar_exportar.py](testes/test_rf006_consultar_filtrar_exportar.py), com 22 casos aprovados após a reorganização.
 
@@ -96,16 +96,16 @@ Além dos fluxos principais, os cenários incluem, conforme a funcionalidade:
 
 Os arquivos listam os critérios de aceitação relacionados a cada caso de uso. Essa identificação permite localizar os requisitos contemplados e revisar os cenários quando as regras forem esclarecidas ou alteradas.
 
-- **Python:** extensão usada para organizar os arquivos documentais.
+- **Python e pytest:** implementação e execução dos testes; Selenium automatiza os fluxos no navegador.
 - **Git e GitHub:** versionamento e disponibilização do projeto.
 
-Os arquivos UC001, UC002, UC005, UC006 e UC007 combinam os cenários comentados com testes Selenium executáveis. UC003 e UC004 ainda contêm somente a especificação dos cenários para a aplicação integrada.
+Os sete arquivos UC001 a UC007 combinam cenários comentados com testes Selenium executáveis para a aplicação integrada. A existência dos testes não implica que todos os fluxos e critérios estejam cobertos.
 
 Para executar os testes automatizados, use `python -m pytest -m mariana -v` após instalar `requirements-test.txt`.
 
 ## Escopo da entrega
 
-Esta entrega inclui a especificação dos sete cenários, os testes Selenium de UC001, UC002, UC005, UC006 e UC007 para a aplicação integrada e os testes da aplicação independente. A execução depende de Python e do navegador instalados.
+Esta entrega inclui a especificação e testes Selenium dos sete cenários para a aplicação integrada, testes da aplicação independente e testes de persistência entre serviços e ordens. A execução completa depende de Python, das dependências do projeto e de um navegador compatível.
 
 ## Responsável
 

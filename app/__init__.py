@@ -10,12 +10,14 @@ from io import BytesIO
 from flask import Flask, jsonify, render_template, request, send_file, session
 from werkzeug.exceptions import HTTPException
 
-from .domain import (DomainError, Store, TRANSITIONS, account_view, assets_for, integer,
-                     order_view, query, record, save_order, service_view)
+from .domain import (DomainError, Store, account_view, assets_for, integer,
+                     order_view, query, record, service_view)
 from .exports import csv_bytes, date_text, money, order_fields, pdf_bytes, service_fields
 from .seeds import PERMISSIONS, PRESETS
 from .luca_services import save_service
 from .luca_storage import ServiceFile
+from .mariana_orders import TRANSITIONS, save_order
+from mariana.projeto_os.storage import OrderFile
 
 
 def create_app():
@@ -29,6 +31,10 @@ def create_app():
         saved_services = service_file.load()
         if saved_services is not None:
             store.data["servicos"] = saved_services
+    order_path = os.environ.get("BVAPP_ORDENS_JSON")
+    order_file = OrderFile(order_path) if order_path else None
+    if order_file and order_file.path.exists():
+        store.data["ordens"] = order_file.load()
     app.extensions["lab_store"] = store
     atexit.register(store.stop.set)
 
@@ -68,13 +74,13 @@ def create_app():
                 return fn(*args, **kwargs)
         return wrapped
 
-    def persist_service_change(action):
-        if not service_file:
+    def persist_change(action, table, storage):
+        if not storage:
             return action()
         before = deepcopy(store.data)
         try:
             result = action()
-            service_file.save(store.data["servicos"])
+            storage.save(store.data[table])
             return result
         except Exception:
             store.data = before
@@ -149,7 +155,7 @@ def create_app():
         if request.method == "POST":
             require("SERVICO_ADICIONAR")
             fault("servicos.criar")
-            return persist_service_change(lambda: save_service(store.data, body(), user()["id"])), 201
+            return persist_change(lambda: save_service(store.data, body(), user()["id"]), "servicos", service_file), 201
         require("SERVICO_LISTAR")
         fault("servicos.listar")
         return listing("servicos")
@@ -178,13 +184,13 @@ def create_app():
             payload = body()
             if request.method == "PATCH":
                 payload = {"status": payload.get("status")}
-            return persist_service_change(lambda: save_service(store.data, payload, user()["id"], id))
+            return persist_change(lambda: save_service(store.data, payload, user()["id"], id), "servicos", service_file)
         if any(o["servico_id"] == id for o in store.data["ordens"].values()):
             raise DomainError("Existe Ordem de Serviço vinculada; a exclusão está bloqueada.", 409)
         def remove():
             row["deletado"] = True
             return {"ok": True}
-        return persist_service_change(remove)
+        return persist_change(remove, "servicos", service_file)
 
     @app.get("/api/v1/servicos/<id>/ativos")
     @app.get("/api/v1/servicos/<id>/ordens-servico")
@@ -206,7 +212,7 @@ def create_app():
         if request.method == "POST":
             require("OS_ADICIONAR")
             fault("ordens.criar")
-            return save_order(store.data, body(), user()["id"]), 201
+            return persist_change(lambda: save_order(store.data, body(), user()["id"]), "ordens", order_file), 201
         require("OS_LISTAR")
         fault("ordens.listar")
         return listing("ordens")
@@ -230,17 +236,21 @@ def create_app():
         if request.method == "GET":
             return order_view(store.data, row)
         if request.method == "PUT":
-            return save_order(store.data, body(), user()["id"], id)
+            return persist_change(lambda: save_order(store.data, body(), user()["id"], id), "ordens", order_file)
         if request.method == "PATCH":
             target = body().get("status")
             if target not in TRANSITIONS.get(row["status"], []):
                 raise DomainError("Transição de status não permitida.", 409)
-            row["status"] = target
-            return order_view(store.data, row)
+            def change_status():
+                row["status"] = target
+                return order_view(store.data, row)
+            return persist_change(change_status, "ordens", order_file)
         if account_view(store.data, id):
             raise DomainError("Conta vinculada impede a remoção da Ordem de Serviço.", 409)
-        row["deletado"] = True
-        return {"ok": True}
+        def remove_order():
+            row["deletado"] = True
+            return {"ok": True}
+        return persist_change(remove_order, "ordens", order_file)
 
     @app.get("/api/v1/servicos/ordem-servico/<id>")
     @app.get("/api/v1/servicos/ordem-servico/<id>/ativos")
