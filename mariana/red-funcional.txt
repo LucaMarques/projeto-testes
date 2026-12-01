@@ -1,0 +1,28 @@
+﻿python.exe : test_criar_editar_excluir_persistem_apos_reinicio 
+(test_persistencia_os_unittest.PersistenciaOrdensTest.test_criar_editar_excluir_persistem_apos_reinicio) ... ERROR
+No linha:2 caractere:1
++ & 'C:\Program Files\PostgreSQL\18\pgAdmin 4\python\python.exe' -c "im ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_criar_edit...icio) ... ERROR:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+======================================================================
+ERROR: test_criar_editar_excluir_persistem_apos_reinicio 
+(test_persistencia_os_unittest.PersistenciaOrdensTest.test_criar_editar_excluir_persistem_apos_reinicio)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\maria\Projetos\Testes\projeto-testes\projeto-testes\mariana\testes\test_persistencia_os_unittest.py", 
+line 35, in test_criar_editar_excluir_persistem_apos_reinicio
+    self.assertIn(order_id, json.loads(path.read_text(encoding="utf-8")))
+                                       ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "pathlib\_local.py", line 546, in read_text
+  File "pathlib\_abc.py", line 632, in read_text
+  File "pathlib\_local.py", line 537, in open
+FileNotFoundError: [Errno 2] No such file or directory: 
+'C:\\Users\\maria\\AppData\\Local\\Temp\\tmpqne7c9o0\\ordens.json'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.227s
+
+FAILED (errors=1)
