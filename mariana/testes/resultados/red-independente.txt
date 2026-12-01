@@ -1,0 +1,54 @@
+﻿python.exe : test_interface_apresenta_formulario_e_listagem 
+(test_os_independente.OrdensServicoTest.test_interface_apresenta_formulario_e_listagem) ... FAIL
+No linha:2 caractere:1
++ & 'C:\Program Files\PostgreSQL\18\pgAdmin 4\python\python.exe' -c "im ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_interface_...tagem) ... FAIL:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_uc001_crud_persistente (test_os_independente.OrdensServicoTest.test_uc001_crud_persistente) ... FAIL
+test_uc002_consultar_filtrar_e_exportar_csv 
+(test_os_independente.OrdensServicoTest.test_uc002_consultar_filtrar_e_exportar_csv) ... FAIL
+
+======================================================================
+FAIL: test_interface_apresenta_formulario_e_listagem 
+(test_os_independente.OrdensServicoTest.test_interface_apresenta_formulario_e_listagem)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\maria\Projetos\Testes\projeto-testes\projeto-testes\mariana\testes\test_os_independente.py", line 50, 
+in test_interface_apresenta_formulario_e_listagem
+    self.assertIn(b'id="ordens"', page.data)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'id="ordens"' not found in b'<h1>Ordens de servi\xc3\xa7o</h1>'
+
+======================================================================
+FAIL: test_uc001_crud_persistente (test_os_independente.OrdensServicoTest.test_uc001_crud_persistente)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\maria\Projetos\Testes\projeto-testes\projeto-testes\mariana\testes\test_os_independente.py", line 27, 
+in test_uc001_crud_persistente
+    id = self.criar()
+  File "C:\Users\maria\Projetos\Testes\projeto-testes\projeto-testes\mariana\testes\test_os_independente.py", line 23, 
+in criar
+    self.assertEqual(response.status_code, 201, response.json)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 201 : {'error': 'Opera��o ainda n�o implementada'}
+
+======================================================================
+FAIL: test_uc002_consultar_filtrar_e_exportar_csv 
+(test_os_independente.OrdensServicoTest.test_uc002_consultar_filtrar_e_exportar_csv)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\maria\Projetos\Testes\projeto-testes\projeto-testes\mariana\testes\test_os_independente.py", line 37, 
+in test_uc002_consultar_filtrar_e_exportar_csv
+    id = self.criar()
+  File "C:\Users\maria\Projetos\Testes\projeto-testes\projeto-testes\mariana\testes\test_os_independente.py", line 23, 
+in criar
+    self.assertEqual(response.status_code, 201, response.json)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 201 : {'error': 'Opera��o ainda n�o implementada'}
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.044s
+
+FAILED (failures=3)

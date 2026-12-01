@@ -1,0 +1,49 @@
+﻿python.exe : test_cadastrar_consultar_e_filtrar_na_interface 
+(test_os_navegador.NavegadorOSTest.test_cadastrar_consultar_e_filtrar_na_interface) ... 127.0.0.1 - - [01/Dec/2026 
+09:10:30] "GET / HTTP/1.1" 200 -
+No linha:2 caractere:1
++ & 'C:\Program Files\PostgreSQL\18\pgAdmin 4\python\python.exe' -c "im ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_cadastrar_...HTTP/1.1" 200 -:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+127.0.0.1 - - [01/Dec/2026 09:10:30] "GET /static/os.css HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:30] "GET /static/os.js HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:30] "GET /api/ordens HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:30] "GET /api/ordens/indicadores HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:30] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Dec/2026 09:10:30] "POST /api/ordens HTTP/1.1" 201 -
+127.0.0.1 - - [01/Dec/2026 09:10:30] "GET /api/ordens HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:30] "GET /api/ordens/indicadores HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:30] "GET /api/ordens?busca=OS-0001 HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:30] "GET /api/ordens/indicadores HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:30] "GET /api/ordens?busca=OS-0001&status=Aberta HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:30] "GET /api/ordens/indicadores HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:30] "GET /api/ordens/exportar/pdf?busca=OS-0001&status=Aberta HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:31] "PUT /api/ordens/OS-0001 HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:31] "GET /api/ordens?busca=OS-0001&status=Aberta HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:31] "GET /api/ordens/indicadores HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:32] "DELETE /api/ordens/OS-0001 HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:32] "GET /api/ordens?busca=OS-0001&status=Aberta HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:32] "GET /api/ordens/indicadores HTTP/1.1" 200 -
+ok
+test_detalhes_ativos_conta_e_status_na_interface 
+(test_os_navegador.NavegadorOSTest.test_detalhes_ativos_conta_e_status_na_interface) ... 127.0.0.1 - - [01/Dec/2026 
+09:10:35] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:35] "GET /static/os.css HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:35] "GET /static/os.js HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:35] "GET /api/ordens HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:35] "GET /api/ordens/indicadores HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:36] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Dec/2026 09:10:36] "GET /api/ordens/OS-0001 HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:36] "GET /api/ordens/OS-0001/ativos HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:36] "GET /api/ordens/OS-0001/conta HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:36] "PATCH /api/ordens/OS-0001/status HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:36] "GET /api/ordens HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:10:36] "GET /api/ordens/indicadores HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 10.819s
+
+OK
