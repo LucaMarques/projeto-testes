@@ -19,5 +19,8 @@
 <label>Prevista até <input id="data_prevista_fim" type="date"></label>
 <button id="consultar" type="button">Consultar</button><button id="exportar" type="button">Exportar CSV</button><button id="exportar-pdf" type="button">Exportar PDF</button>
 <p id="indicadores" aria-live="polite"></p>
-<table id="ordens"><thead><tr><th>ID</th><th>Descrição</th><th>Serviço</th><th>Prestador</th><th>Custo</th><th>Status</th><th>Ações</th></tr></thead><tbody></tbody></table></section></main>
+<table id="ordens"><thead><tr><th>ID</th><th>Descrição</th><th>Serviço</th><th>Prestador</th><th>Custo</th><th>Status</th><th>Ações</th></tr></thead><tbody></tbody></table></section>
+<section id="detalhes" hidden><h2>Detalhes da OS</h2><div id="detalhes-conteudo"></div>
+<label>Novo status <select id="status-os"><option>Aberta</option><option>Em andamento</option><option>Concluída</option><option>Atrasada</option><option>Cancelada</option></select></label>
+<button id="alterar-status" type="button">Alterar status</button><button id="pdf-individual" type="button">PDF da OS</button></section></main>
 <script src="{{ url_for('static', filename='os.js') }}" defer></script></html>
