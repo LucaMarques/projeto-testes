@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordens de serviço — Mariana</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='os.css') }}">
+<main><h1>Ordens de serviço</h1><p id="mensagem" role="status"></p>
+<form id="form-ordem"><h2>Cadastrar ou editar OS</h2><input type="hidden" name="id">
+<label>Descrição <input name="descricao" minlength="10" required></label>
+<label>Serviço <select name="servico_id">{% for id, nome in servicos.items() %}<option value="{{ id }}">{{ nome }}</option>{% endfor %}</select></label>
+<label>Prestador <select name="prestador_id">{% for id, nome in prestadores.items() %}<option value="{{ id }}">{{ nome }}</option>{% endfor %}</select></label>
+<label>Custo <input name="custo" type="number" min="0.01" step="0.01" required></label>
+<label>Abertura <input name="data_abertura" type="date" required></label>
+<label>Prevista <input name="data_prevista" type="date" required></label>
+<button type="submit">Salvar OS</button><button type="reset">Limpar formulário</button></form>
+<section><h2>Consultar e exportar</h2><label>Buscar ID <input id="busca"></label>
+<label>Status <select id="status"><option value="">Todos</option><option>Aberta</option><option>Em andamento</option><option>Atrasada</option></select></label>
+<button id="consultar" type="button">Consultar</button><button id="exportar" type="button">Exportar CSV</button>
+<table id="ordens"><thead><tr><th>ID</th><th>Descrição</th><th>Serviço</th><th>Prestador</th><th>Custo</th><th>Status</th><th>Ações</th></tr></thead><tbody></tbody></table></section></main>
+<script src="{{ url_for('static', filename='os.js') }}" defer></script></html>
