@@ -20,6 +20,8 @@ ATIVOS = {"S01": [
 TRANSICOES = {"Aberta": ["Em andamento", "Cancelada"],
               "Em andamento": ["Concluída", "Atrasada"], "Concluída": [],
               "Atrasada": [], "Cancelada": []}
+EDITABLE_FIELDS = frozenset(("descricao", "servico_id", "prestador_id", "custo",
+                             "data_abertura", "data_prevista"))
 
 
 def create_app(path=None):
@@ -33,9 +35,8 @@ def create_app(path=None):
         return jsonify(error=message), status
 
     def validar(payload, old=None):
-        allowed = ("descricao", "servico_id", "prestador_id", "custo",
-                   "data_abertura", "data_prevista")
-        row = {**(old or {}), **{key: value for key, value in payload.items() if key in allowed}}
+        row = {**(old or {}), **{key: value for key, value in payload.items()
+                                if key in EDITABLE_FIELDS}}
         if not isinstance(row.get("descricao"), str) or len(row["descricao"].strip()) < 10:
             raise ValueError("Descrição deve ter ao menos 10 caracteres.")
         row["descricao"] = row["descricao"].strip()
