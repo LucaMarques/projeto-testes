@@ -1,6 +1,6 @@
 # Projeto de testes
 
-Os testes de Luca ficam em [luca/testes](luca/testes/); os testes e cenários dos demais integrantes permanecem em [functional_tests](functional_tests/).
+Os testes de Luca ficam em [luca/testes](luca/testes/), os de Mariana em [mariana/testes](mariana/testes/); os cenários de Ryan e Thatyane permanecem em [functional_tests](functional_tests/).
 
 ## Aplicação para a atividade
 
@@ -64,13 +64,13 @@ Os testes **RF005 a RF011**, correspondentes aos casos originais **UC001 a UC007
 
 | Identificador local | Caso original | Arquivo de teste |
 | --- | --- | --- |
-| RF005 | UC001 | [test_rf005_manter_ordem_servico.py](functional_tests/test_rf005_manter_ordem_servico.py) |
-| RF006 | UC002 | [test_rf006_consultar_filtrar_exportar.py](functional_tests/test_rf006_consultar_filtrar_exportar.py) |
-| RF007 | UC003 | [test_rf007_detalhes_conta.py](functional_tests/test_rf007_detalhes_conta.py) |
-| RF008 | UC004 | [test_rf008_ativos_associados.py](functional_tests/test_rf008_ativos_associados.py) |
-| RF009 | UC005 | [test_rf009_confirmacao_status.py](functional_tests/test_rf009_confirmacao_status.py) |
-| RF010 | UC006 | [test_rf010_exportacao_individual.py](functional_tests/test_rf010_exportacao_individual.py) |
-| RF011 | UC007 | [test_rf011_gestao_rapida.py](functional_tests/test_rf011_gestao_rapida.py) |
+| RF005 | UC001 | [test_rf005_manter_ordem_servico.py](mariana/testes/test_rf005_manter_ordem_servico.py) |
+| RF006 | UC002 | [test_rf006_consultar_filtrar_exportar.py](mariana/testes/test_rf006_consultar_filtrar_exportar.py) |
+| RF007 | UC003 | [test_rf007_detalhes_conta.py](mariana/testes/test_rf007_detalhes_conta.py) |
+| RF008 | UC004 | [test_rf008_ativos_associados.py](mariana/testes/test_rf008_ativos_associados.py) |
+| RF009 | UC005 | [test_rf009_confirmacao_status.py](mariana/testes/test_rf009_confirmacao_status.py) |
+| RF010 | UC006 | [test_rf010_exportacao_individual.py](mariana/testes/test_rf010_exportacao_individual.py) |
+| RF011 | UC007 | [test_rf011_gestao_rapida.py](mariana/testes/test_rf011_gestao_rapida.py) |
 
 ## Documentação de Mariana
 
