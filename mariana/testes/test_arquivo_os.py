@@ -1,4 +1,4 @@
-"""Persistência JSON das ordens de serviço, autoria: Mariana."""
+"""Teste de componente do arquivo JSON com sistema de arquivos real; Mariana."""
 import importlib.util
 import tempfile
 import unittest

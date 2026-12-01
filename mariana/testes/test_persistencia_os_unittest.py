@@ -1,4 +1,4 @@
-"""Teste funcional da API de OS com reinicializações reais da aplicação."""
+"""Teste de integração da API de OS com novas instâncias e arquivo real."""
 import json
 import os
 import sys
