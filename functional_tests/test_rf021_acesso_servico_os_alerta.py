@@ -81,3 +81,17 @@
 # 
 # Responsável: Ryan Monteiro Gomes.
 # 
+
+import pytest
+from functional_tests.ryan_support import abrir_feed, preparar
+
+
+pytestmark = [pytest.mark.ryan, pytest.mark.cenario("UC010", "FP")]
+
+
+@pytest.mark.parametrize("alerta,destino", [("A01", "S01"), ("A02", "OS02")])
+def test_abrir_destino_vinculado(ui, lab, alerta, destino):
+    preparar(lab, "ryan_feed")
+    abrir_feed(ui)
+    ui.click(f"#feed [data-alert-id='{alerta}'] a")
+    assert destino in ui.text("#detail-body")

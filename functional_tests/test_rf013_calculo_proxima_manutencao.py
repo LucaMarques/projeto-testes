@@ -81,3 +81,17 @@
 # 
 # Responsável: Ryan Monteiro Gomes.
 # 
+
+import pytest
+from functional_tests.ryan_support import executar, preparar
+
+
+pytestmark = [pytest.mark.ryan, pytest.mark.cenario("UC002", "FP")]
+
+
+def test_previsoes_pela_ultima_os(lab):
+    preparar(lab, "ryan_calculo")
+    calculos = executar(lab)["calculos"]
+    assert {c["servico_id"]: c["previsao"] for c in calculos} == {
+        "S01": "2026-11-23", "S02": "2026-11-25"
+    }

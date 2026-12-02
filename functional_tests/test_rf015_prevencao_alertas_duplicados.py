@@ -81,3 +81,19 @@
 # 
 # Responsável: Ryan Monteiro Gomes.
 # 
+
+import pytest
+from functional_tests.ryan_support import executar, preparar
+
+
+pytestmark = [pytest.mark.ryan, pytest.mark.cenario("UC004", "FP")]
+
+
+def test_segunda_verificacao_preserva_alertas_e_historico(lab):
+    preparar(lab, "ryan_duplicidade")
+    assert executar(lab)["criados"] == 2
+    antes = lab.state()
+    assert executar(lab)["criados"] == 0
+    depois = lab.state()
+    assert depois["alertas"] == antes["alertas"]
+    assert depois["historico"] == antes["historico"]

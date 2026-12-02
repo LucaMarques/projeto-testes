@@ -77,3 +77,20 @@
 # 
 # Responsável: Ryan Monteiro Gomes.
 # 
+
+import pytest
+
+
+pytestmark = [pytest.mark.ryan, pytest.mark.cenario("UC001", "FP")]
+
+
+def test_dois_disparos_automaticos(lab):
+    lab.reset("ryan_rotina")
+    lab.call("/config", "POST", {"interval_seconds": 1})
+    from selenium.webdriver.support.ui import WebDriverWait
+    registros = WebDriverWait(lab, 8).until(
+        lambda _: (execucoes if len(execucoes := lab.state()["execucoes"]) >= 2 else False)
+    )
+    assert all(e["origem"] == "automática" and e["status"] == "concluída" for e in registros)
+    assert registros[0]["criados"] > 0
+    assert registros[1]["criados"] == 0

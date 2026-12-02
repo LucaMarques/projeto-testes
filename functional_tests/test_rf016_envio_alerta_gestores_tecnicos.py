@@ -81,3 +81,18 @@
 # 
 # Responsável: Ryan Monteiro Gomes.
 # 
+
+import pytest
+from functional_tests.ryan_support import executar, preparar
+
+
+pytestmark = [pytest.mark.ryan, pytest.mark.cenario("UC005", "FP")]
+
+
+def test_somente_gestores_ativos_recebem(lab):
+    preparar(lab, "ryan_calculo")
+    executar(lab)
+    alertas = lab.state()["alertas"]
+    assert len(alertas) == 2
+    for alerta in alertas.values():
+        assert sorted(alerta["destinatarios"]) == ["G01", "G02"]

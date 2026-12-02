@@ -81,3 +81,18 @@
 # 
 # Responsável: Ryan Monteiro Gomes.
 # 
+
+import pytest
+from functional_tests.ryan_support import abrir_feed, executar, preparar
+
+
+pytestmark = [pytest.mark.ryan, pytest.mark.cenario("UC008", "FP")]
+
+
+def test_feed_recebe_novo_alerta_sem_recarregar(ui, lab):
+    preparar(lab, "ryan_feed")
+    abrir_feed(ui)
+    ui.wait_visible("#feed [data-alert-id='A01']")
+    assert "detalhe=S03" not in ui.driver.find_element("id", "feed").get_attribute("innerHTML")
+    executar(lab)
+    ui.wait_visible("#feed a[href*='detalhe=S03']")

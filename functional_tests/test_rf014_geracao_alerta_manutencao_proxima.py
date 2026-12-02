@@ -85,3 +85,20 @@
 # 
 # Responsável: Ryan Monteiro Gomes.
 # 
+
+import pytest
+from functional_tests.ryan_support import executar, preparar
+
+
+pytestmark = [pytest.mark.ryan, pytest.mark.cenario("UC003", "FP")]
+
+
+def test_janela_inclui_setimo_dia_e_exclui_oitavo(lab):
+    preparar(lab, "ryan_rotina")
+    executar(lab)
+    servicos = {a["servico_id"] for a in lab.state()["alertas"].values()}
+    assert {"S01", "S03"} <= servicos
+    assert "S02" not in servicos
+    lab.clock("2026-11-20T12:00:00+00:00")
+    executar(lab)
+    assert any(a["servico_id"] == "S02" for a in lab.state()["alertas"].values())

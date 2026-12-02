@@ -81,3 +81,18 @@
 # 
 # Responsável: Ryan Monteiro Gomes.
 # 
+
+import pytest
+from functional_tests.ryan_support import abrir_feed, executar, preparar
+
+
+pytestmark = [pytest.mark.ryan, pytest.mark.cenario("UC006", "FP")]
+
+
+def test_conteudo_da_notificacao(ui, lab):
+    preparar(lab, "ryan_calculo")
+    executar(lab)
+    abrir_feed(ui)
+    cartao = ui.text("#feed article:has(a[href*='detalhe=S01'])")
+    for valor in ("Revisão da bomba", "Bomba do bloco A", "23/11/2026", "30 dias"):
+        assert valor in cartao

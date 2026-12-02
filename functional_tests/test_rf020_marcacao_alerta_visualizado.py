@@ -95,3 +95,23 @@
 # 
 # Responsável: Ryan Monteiro Gomes.
 # 
+
+import pytest
+from functional_tests.ryan_support import abrir_feed, preparar
+
+
+pytestmark = [pytest.mark.ryan, pytest.mark.cenario("UC009", "FP")]
+
+
+def test_marcar_lido_preserva_segundo_alerta(ui, lab):
+    preparar(lab, "ryan_feed")
+    lab.prepare(lambda dados: dados["alertas"]["A02"]["leituras"].clear())
+    abrir_feed(ui)
+    primeiro = "#feed [data-alert-id='A01']"
+    segundo = "#feed [data-alert-id='A02']"
+    assert "Não lido" in ui.text(segundo)
+    ui.click(primeiro + " button")
+    ui.wait.until(lambda _: "Visualizado" in ui.text(primeiro))
+    ui.driver.refresh()
+    assert "Visualizado" in ui.text(primeiro)
+    assert "Não lido" in ui.text(segundo)
