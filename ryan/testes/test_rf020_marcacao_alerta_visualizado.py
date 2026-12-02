@@ -58,13 +58,15 @@
 # 
 # Ponto de origem: FP.5.
 # 
-# 1. Em futura execução controlada, provocar falha na requisição de leitura.
+# 1. Provocar uma falha controlada na requisição de leitura.
 # 
-# 2. Conferir o tratamento observado no frontend: exibição de erro de marcação; registrar se houve resposta de sucesso indevida.
+# 2. Conferir o aviso de erro específico da marcação de leitura.
 # 
-# 3. Consultar novamente o estado persistido sem presumir que a tentativa foi salva.
+# 3. Conferir que o alerta continua não lido na tela e no estado do servidor.
 # 
-# 4. A política normativa de falhas permanece em D10; encerrar e registrar o ocorrido.
+# 4. Repetir a ação e verificar a leitura na tela e no servidor.
+#
+# A política normativa de falhas permanece em D10.
 # 
 # ## [A3] — Outro destinatário ou manutenção tratada — pendência
 # 

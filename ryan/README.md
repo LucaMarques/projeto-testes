@@ -35,4 +35,4 @@ Abra http://127.0.0.1:5000, entre como Gestora Ana e selecione a massa de Ryan n
 
 A janela inclui o sétimo dia. No laboratório, vencimentos de hoje entram e vencidos seguem a opção “Incluir vencidos”. O intervalo de um segundo usado no teste do agendador é exclusivo da massa de teste. O estado de alertas desta aplicação didática fica em memória.
 
-O marcador `ryan` seleciona também os testes unitários. O [relatório de execução](testes/resultados/execucao.xml) registra a validação conjunta.
+O marcador `ryan` seleciona também os testes unitários. O [relatório JUnit](testes/resultados/execucao.xml) registra a execução anterior ao ciclo de TDD do UC009/A2. Os comandos e as saídas desse ciclo estão no [registro de TDD](testes/resultados/README.md).
