@@ -12,11 +12,11 @@ Definir cálculo sem OS anterior e unidade da periodicidade. O código usa últi
 
 ## D03
 
-Confirmar inclusão de exatamente sete dias, manutenção no próprio dia, vencimentos e referência de data ou instante.
+A janela de sete dias de manutenção preventiva inclui o sétimo dia. A demonstração usa dias corridos, inclui hoje e mantém vencidos configuráveis. Confirmar a política definitiva para vencimentos.
 
 ## D04
 
-A US #25236 menciona sete dias, mas ordem_servico_job.py usa três dias para proximidade do início. servico_job.py usa sete dias para serviço periódico. Esclarecer a função pretendida pela história.
+A US #25236 menciona sete dias, mas ordem_servico_job.py usa três dias para proximidade do início. servico_job.py usa sete dias para serviço periódico. Para esta entrega, Ryan confirmou sete dias para manutenção preventiva.
 
 ## D05
 
