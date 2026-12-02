@@ -14,6 +14,13 @@ As evidências estão em [resultados](testes/resultados/README.md). Os testes un
 
 ## Revisão final de Luca
 
-- [ ] Conferir os cenários de cada integrante na versão integrada.
+- [x] Conferir os cenários dos quatro módulos na versão integrada (02/12/2026).
 
-Referências fornecidas: [aula 06B](https://maxwellamaral.github.io/aula-eng-testes/docs/06b-automacao-testes-funcionais/), [laboratório](https://maxwellamaral.github.io/aula-eng-testes/docs/06b-automacao-testes-funcionais/laboratorio.html), [slides](https://maxwellamaral.github.io/aula-eng-testes/docs/06b-automacao-testes-funcionais/slides.html#/title-slide) e [exemplos](https://github.com/maxwellamaral/maxwellamaral.github.io/tree/main/specs). Parte do material da aula não pôde ser acessada durante esta preparação; conferir seu conteúdo antes da apresentação.
+| Módulo | Cenários da atividade | Arquivos funcionais | Testes coletados no módulo |
+| --- | --- | --- | ---: |
+| [Luca — Serviços](testes/) | UC001–UC006 (UC001–UC003 compartilham o fluxo de CRUD) | RF001–RF004 | 172 |
+| [Mariana — Ordens de Serviço](../mariana/cenarios.md) | UC001–UC007 | RF005–RF011 | 110 |
+| [Ryan — Alertas](../ryan/cenarios.md) | UC001–UC010 | RF012–RF021 | 23 |
+| [Thatyane — Tipos de Serviço](../thatyane/cenarios.md) | UC001–UC004 | RF022–RF025 | 33 |
+
+Na validação os 338 testes passaram, além de 4 subtestes. A contagem inclui, além dos cenários funcionais, os demais testes existentes em cada módulo.
