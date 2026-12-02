@@ -105,7 +105,7 @@ Para executar os testes automatizados, use `python -m pytest -m mariana -v` apó
 
 ## Escopo da entrega
 
-Esta entrega inclui a especificação e testes Selenium dos sete cenários para a aplicação integrada, testes da aplicação independente e testes de persistência entre serviços e ordens. A execução completa depende de Python, das dependências do projeto e de um navegador compatível.
+Esta entrega inclui a especificação e testes Selenium dos sete cenários para a aplicação integrada e testes da aplicação independente. A execução completa depende de Python, das dependências do projeto e de um navegador compatível.
 
 ## Responsável
 

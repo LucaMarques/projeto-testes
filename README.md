@@ -22,7 +22,7 @@ A aplicação inclui serviços, ordens de serviço, contas/ativos de apoio, expo
 
 Consulte o [guia do ambiente](docs/ambiente.md) para a correspondência entre cenários e massas, as rotas, os recursos de preparação e as decisões provisórias dos requisitos ainda pendentes.
 
-Para executar a suíte completa, instale as dependências de teste e rode:
+A suíte entregue mantém os cenários funcionais dos quatro módulos e os testes unitários de Luca e Ryan. A aplicação continua persistindo os dados de CRUD em JSON. Para executar a suíte completa, instale as dependências de teste e rode:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-test.txt
@@ -59,7 +59,7 @@ O comando **abre o Chrome visível**, inicia uma instância isolada da aplicaç�
 
 Consulte [execução e cobertura Selenium](docs/selenium-luca.md) para executar um caso, usar Edge, conferir downloads e interpretar evidências de falhas.
 
-O [plano TDD](luca/PLANO_TDD.md) identifica o histórico anterior, as etapas e os resultados da nova persistência.
+O [plano TDD](luca/PLANO_TDD.md) descreve as etapas e os resultados dos testes de persistência.
 
 ## Documentação de Luca
 

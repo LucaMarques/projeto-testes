@@ -20,7 +20,6 @@ Na revisão da documentação, os testes de UC003 e UC004 foram executados novam
 python -m pytest mariana/testes/test_rf007_detalhes_conta.py mariana/testes/test_rf008_ativos_associados.py --headless -q -p no:cacheprovider --driver-path .cache/selenium/chromedriver/win64/158.0.8127.88/chromedriver.exe --basetemp=.cache/pytest-revisao-documentacao
 ```
 
-As verificações de [persistência integrada](../integracao/test_integracao_persistencia.py) exercitam a ligação entre serviço e OS após reinicialização e a falha ao gravar a ordem. Elas fazem parte do trabalho de integração posterior aos registros TDD da aplicação independente.
 
 ## Aplicação independente
 

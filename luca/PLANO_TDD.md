@@ -18,9 +18,9 @@ As evidências estão em [resultados](testes/resultados/README.md). Os testes un
 
 | Módulo | Cenários da atividade | Arquivos funcionais | Testes coletados no módulo |
 | --- | --- | --- | ---: |
-| [Luca — Serviços](testes/) | UC001–UC006 (UC001–UC003 compartilham o fluxo de CRUD) | RF001–RF004 | 172 |
-| [Mariana — Ordens de Serviço](../mariana/cenarios.md) | UC001–UC007 | RF005–RF011 | 110 |
+| [Luca — Serviços](testes/) | UC001–UC006 (UC001–UC003 compartilham o fluxo de CRUD) | RF001–RF004 | 171 |
+| [Mariana — Ordens de Serviço](../mariana/cenarios.md) | UC001–UC007 | RF005–RF011 | 108 |
 | [Ryan — Alertas](../ryan/cenarios.md) | UC001–UC010 | RF012–RF021 | 23 |
-| [Thatyane — Tipos de Serviço](../thatyane/cenarios.md) | UC001–UC004 | RF022–RF025 | 33 |
+| [Thatyane — Tipos de Serviço](../thatyane/cenarios.md) | UC001–UC004 | RF022–RF025 | 30 |
 
-Na validação os 338 testes passaram, além de 4 subtestes. A contagem inclui, além dos cenários funcionais, os demais testes existentes em cada módulo.
+A coleta atual totaliza 332 testes.

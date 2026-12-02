@@ -5,7 +5,7 @@ funcionais do módulo de Gestão de Tipos de Serviço do BVApp, organizados a
 partir dos requisitos RF03001 a RF03009.
 
 Os testes executáveis ficam em [thatyane/testes](testes/), preservando os
-cenários comentados junto às verificações Selenium e de API/persistência, além
+cenários comentados junto às verificações funcionais, além
 das evidências do ciclo TDD em [thatyane/testes/resultados](testes/resultados/README.md).
 
 ## Organização dos cenários e testes
@@ -16,7 +16,6 @@ das evidências do ciclo TDD em [thatyane/testes/resultados](testes/resultados/R
 | RF023 | UC002 | Consultar, pesquisar, ordenar, paginar e exportar Tipos de Serviço | [test_rf023_consultar_pesquisar_exportar_tipos_servico.py](testes/test_rf023_consultar_pesquisar_exportar_tipos_servico.py) |
 | RF024 | UC003 | Visualizar detalhes e exportar um Tipo de Serviço | [test_rf024_visualizar_exportar_tipo_servico.py](testes/test_rf024_visualizar_exportar_tipo_servico.py) |
 | RF025 | UC004 | Alterar status de Tipo de Serviço | [test_rf025_alterar_status_tipo_servico.py](testes/test_rf025_alterar_status_tipo_servico.py) |
-| Persistência | CRUD JSON | Sobrevivência do CRUD ao reinício da aplicação | [test_persistencia_tipos_servico.py](testes/integracao/test_persistencia_tipos_servico.py) |
 
 ## Como executar os testes de Thatyane
 
