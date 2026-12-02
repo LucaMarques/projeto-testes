@@ -16,6 +16,8 @@ from .exports import csv_bytes, date_text, money, order_fields, pdf_bytes, servi
 from .seeds import PERMISSIONS, PRESETS
 from .luca_services import save_service
 from .luca_storage import ServiceFile
+from .thatyane_storage import ServiceTypeFile
+from .thatyane_tipos import remove_type, save_type, type_view
 
 
 def create_app():
@@ -29,6 +31,12 @@ def create_app():
         saved_services = service_file.load()
         if saved_services is not None:
             store.data["servicos"] = saved_services
+    types_storage_path = os.environ.get("BVAPP_TIPOS_JSON")
+    type_file = ServiceTypeFile(types_storage_path) if types_storage_path else None
+    if type_file:
+        saved_types = type_file.load()
+        if saved_types is not None:
+            store.data["tipos"] = saved_types
     app.extensions["lab_store"] = store
     atexit.register(store.stop.set)
 
@@ -80,6 +88,18 @@ def create_app():
             store.data = before
             raise
 
+    def persist_type_change(action):
+        if not type_file:
+            return action()
+        before = deepcopy(store.data)
+        try:
+            result = action()
+            type_file.save(store.data["tipos"])
+            return result
+        except Exception:
+            store.data = before
+            raise
+
     @app.before_request
     def local_lab_only():
         if request.remote_addr not in ("127.0.0.1", "::1"):
@@ -108,6 +128,7 @@ def create_app():
     @app.get("/")
     @app.get("/login")
     @app.get("/servicos")
+    @app.get("/tipos-servico")
     @app.get("/ordens-servico")
     @app.get("/ordens-servico/<status>")
     @app.get("/area-cooperado/feed-alertas")
@@ -198,6 +219,37 @@ def create_app():
             return jsonify(assets_for(store.data, row))
         rows = [order_view(store.data, o) for o in store.data["ordens"].values() if o["servico_id"] == id and not o["deletado"]]
         return jsonify(sorted(rows, key=lambda o: o["data_prevista"], reverse=True))
+
+    @app.route("/api/v1/tipos_servico/", methods=["GET", "POST"], strict_slashes=False)
+    @app.get("/api/v1/tipos_servico/paginacao")
+    @endpoint
+    def service_types():
+        if request.method == "POST":
+            require("SERVICO_ADICIONAR")
+            fault("tipos.criar")
+            return persist_type_change(lambda: save_type(store.data, body())), 201
+        require("SERVICO_LISTAR")
+        fault("tipos.listar")
+        rows = [type_view(t) for t in store.data["tipos"].values() if not t.get("deletado")]
+        rows.sort(key=lambda r: (r["nome"].casefold(), r["id"]))
+        if not request.path.endswith("paginacao"):
+            return jsonify(rows)
+        page = integer(request.args.get("page", 1), "Página", 1)
+        size = integer(request.args.get("page_size", 10), "Itens por página", 1)
+        return {"items": rows[(page-1)*size:page*size], "total": len(rows), "page": page, "page_size": size}
+
+    @app.route("/api/v1/tipos_servico/<id>", methods=["GET", "PUT", "DELETE"])
+    @endpoint
+    def service_type_item(id):
+        permission = {"GET": "VISUALIZAR", "PUT": "EDITAR", "DELETE": "EXCLUIR"}[request.method]
+        require("SERVICO_" + permission)
+        fault("tipos." + {"GET": "detalhe", "PUT": "editar", "DELETE": "excluir"}[request.method])
+        row = record(store.data, "tipos", id)
+        if request.method == "GET":
+            return type_view(row)
+        if request.method == "PUT":
+            return persist_type_change(lambda: save_type(store.data, body(), id))
+        return persist_type_change(lambda: remove_type(store.data, id))
 
     @app.route("/api/v1/ordens_servico/", methods=["GET", "POST"], strict_slashes=False)
     @app.get("/api/v1/ordens_servico/paginacao")

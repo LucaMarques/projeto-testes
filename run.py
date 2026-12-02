@@ -4,7 +4,9 @@ from pathlib import Path
 from app import create_app
 
 if __name__ == "__main__":
-    os.environ.setdefault("BVAPP_SERVICOS_JSON", str(Path(__file__).resolve().parent / "dados" / "servicos.json"))
+    root = Path(__file__).resolve().parent / "dados"
+    os.environ.setdefault("BVAPP_SERVICOS_JSON", str(root / "servicos.json"))
+    os.environ.setdefault("BVAPP_TIPOS_JSON", str(root / "tipos_servico.json"))
     app = create_app()
     app.extensions["lab_store"].start_scheduler()
     # One process owns the in-memory store and the scheduler.
