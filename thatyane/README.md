@@ -17,7 +17,6 @@ das evidências do ciclo TDD em [thatyane/testes/resultados](testes/resultados/R
 | RF024 | UC003 | Visualizar detalhes e exportar um Tipo de Serviço | [test_rf024_visualizar_exportar_tipo_servico.py](testes/test_rf024_visualizar_exportar_tipo_servico.py) |
 | RF025 | UC004 | Alterar status de Tipo de Serviço | [test_rf025_alterar_status_tipo_servico.py](testes/test_rf025_alterar_status_tipo_servico.py) |
 | Persistência | CRUD JSON | Sobrevivência do CRUD ao reinício da aplicação | [test_persistencia_tipos_servico.py](testes/test_persistencia_tipos_servico.py) |
-| Unitários | Regras e JSON | Testes unitários de armazenamento e validação | [test_tipos_unitario.py](testes/test_tipos_unitario.py) |
 
 ## Como executar os testes de Thatyane
 

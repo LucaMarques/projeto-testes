@@ -29,7 +29,7 @@ Para atender aos pontos levantados em `thatyane/TODO.md` sem quebrar os módulos
 5. `[GREEN]` Implementar busca por Nome/Descrição/ID, ordenação por Nome/Descrição, paginação (10, 20, 30, 40), massas de consulta (`thatyane_consulta`) e exportação da lista em PDF e CSV.
 6. `[RED]` Escrever os testes funcionais do **UC003 (Visualizar detalhes e exportar PDF individual)** (`test_rf024_visualizar_exportar_tipo_servico.py`) e **UC004 (Alterar status)** (`test_rf025_alterar_status_tipo_servico.py`), executar e registrar a falha real.
 7. `[GREEN]` Implementar modal de detalhes, exportação individual `tipo_servico_<id>.pdf` com serviços vinculados e alteração de status com confirmação.
-8. `[REFACTOR]` Adicionar testes unitários de armazenamento e regras (`test_tipos_unitario.py`), refatorar organização mantendo isolamento dos demais módulos e validar a suíte completa.
+8. `[REFACTOR]` Refatorar organização, adicionar presets de laboratório mantendo isolamento dos demais módulos e validar a suíte completa.
 
 As saídas reais de cada etapa estão registradas em [thatyane/testes/resultados/README.md](testes/resultados/README.md).
 
