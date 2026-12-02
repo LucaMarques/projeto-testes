@@ -44,6 +44,8 @@
 import pytest
 from selenium.webdriver.common.by import By
 
+pytestmark = pytest.mark.mariana
+
 @pytest.fixture
 def ordem_servico(ui, lab):
     lab.reset("mariana_detalhes")
@@ -314,4 +316,4 @@ def test_falha_consulta_ativos(ordem_servico, lab):
 # # Os ativos são dados de preparação deste cenário.
 # 
 # # O fluxo descreve somente a consulta dos ativos associados ao serviço de uma OS previamente preparada, sem alterar a OS, os ativos ou seus vínculos.
-# 
+#

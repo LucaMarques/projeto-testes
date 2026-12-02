@@ -1,0 +1,90 @@
+﻿python.exe : test_cadastrar_consultar_e_filtrar_na_interface 
+(test_os_navegador.NavegadorOSTest.test_cadastrar_consultar_e_filtrar_na_interface) ... 127.0.0.1 - - [01/Dec/2026 
+09:09:44] "GET / HTTP/1.1" 200 -
+No linha:2 caractere:1
++ & 'C:\Program Files\PostgreSQL\18\pgAdmin 4\python\python.exe' -c "im ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_cadastrar_...HTTP/1.1" 200 -:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+127.0.0.1 - - [01/Dec/2026 09:09:44] "GET /static/os.css HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:44] "GET /static/os.js HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:45] "GET /api/ordens HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:45] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Dec/2026 09:09:45] "GET /api/ordens/indicadores HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:45] "POST /api/ordens HTTP/1.1" 201 -
+127.0.0.1 - - [01/Dec/2026 09:09:45] "GET /api/ordens HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:45] "GET /api/ordens/indicadores HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:45] "GET /api/ordens?busca=OS-0001 HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:45] "GET /api/ordens/indicadores HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:46] "GET /api/ordens?busca=OS-0001&status=Aberta HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:46] "GET /api/ordens/indicadores HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:46] "GET /api/ordens/exportar/pdf?busca=OS-0001&status=Aberta HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:46] "PUT /api/ordens/OS-0001 HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:46] "GET /api/ordens?busca=OS-0001&status=Aberta HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:47] "GET /api/ordens/indicadores HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:47] "DELETE /api/ordens/OS-0001 HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:47] "GET /api/ordens?busca=OS-0001&status=Aberta HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:47] "GET /api/ordens/indicadores HTTP/1.1" 200 -
+ok
+test_detalhes_ativos_conta_e_status_na_interface 
+(test_os_navegador.NavegadorOSTest.test_detalhes_ativos_conta_e_status_na_interface) ... 127.0.0.1 - - [01/Dec/2026 
+09:09:50] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:50] "GET /static/os.css HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:50] "GET /static/os.js HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:50] "GET /api/ordens HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:51] "GET /api/ordens/indicadores HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 09:09:51] "GET /favicon.ico HTTP/1.1" 404 -
+ERROR
+
+======================================================================
+ERROR: test_detalhes_ativos_conta_e_status_na_interface 
+(test_os_navegador.NavegadorOSTest.test_detalhes_ativos_conta_e_status_na_interface)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\maria\Projetos\Testes\projeto-testes\projeto-testes\mariana\testes\test_os_navegador.py", line 40, in 
+test_detalhes_ativos_conta_e_status_na_interface
+    driver.find_element(By.XPATH, "//tr[td[contains(., 'OS-0001')]]//button[.='Detalhes']").click()
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\maria\Projetos\Testes\projeto-testes\projeto-testes\.venv\Lib\site-packages\selenium\webdriver\remote\
+webdriver.py", line 1011, in find_element
+    return self.execute(Command.FIND_ELEMENT, {"using": by, "value": value})["value"]
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\maria\Projetos\Testes\projeto-testes\projeto-testes\.venv\Lib\site-packages\selenium\webdriver\remote\
+webdriver.py", line 569, in execute
+    self.error_handler.check_response(response)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\maria\Projetos\Testes\projeto-testes\projeto-testes\.venv\Lib\site-packages\selenium\webdriver\remote\
+errorhandler.py", line 234, in check_response
+    raise exception_class(message, screen, stacktrace)
+selenium.common.exceptions.NoSuchElementException: Message: no such element: Unable to locate element: 
+{"method":"xpath","selector":"//tr[td[contains(., 'OS-0001')]]//button[.='Detalhes']"}
+  (Session info: chrome=158.0.8127.88); For documentation on this error, please visit: 
+https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#nosuchelementexception
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff76da40f05]
+	(No symbol) [0x7ff76d941db0]
+	(No symbol) [0x7ff76d7c3433]
+	(No symbol) [0x7ff76e005ff1]
+	(No symbol) [0x7ff76e00624c]
+	(No symbol) [0x7ff76e034647]
+	(No symbol) [0x7ff76d7f5b01]
+	(No symbol) [0x7ff76d7dbea1]
+	(No symbol) [0x7ff76d7dd1d3]
+	(No symbol) [0x7ff76dee0f4f]
+	(No symbol) [0x7ff76df07678]
+	(No symbol) [0x7ff76defaf68]
+	(No symbol) [0x7ff76db5e62e]
+	(No symbol) [0x7ff76d9516f3]
+	(No symbol) [0x7ff76d94c304]
+	(No symbol) [0x7ff76d94c494]
+	(No symbol) [0x7ff76d93509c]
+	(No symbol) [0x7ffd3000dda7]
+	(No symbol) [0x7ffd31879c5c]
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 10.275s
+
+FAILED (errors=1)

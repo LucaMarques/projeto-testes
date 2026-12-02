@@ -1,0 +1,16 @@
+﻿python.exe : test_interface_apresenta_formulario_e_listagem 
+(test_os_independente.OrdensServicoTest.test_interface_apresenta_formulario_e_listagem) ... ok
+No linha:2 caractere:1
++ & 'C:\Program Files\PostgreSQL\18\pgAdmin 4\python\python.exe' -c "im ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_interface_...istagem) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_uc001_crud_persistente (test_os_independente.OrdensServicoTest.test_uc001_crud_persistente) ... ok
+test_uc002_consultar_filtrar_e_exportar_csv 
+(test_os_independente.OrdensServicoTest.test_uc002_consultar_filtrar_e_exportar_csv) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.068s
+
+OK

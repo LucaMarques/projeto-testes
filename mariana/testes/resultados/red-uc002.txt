@@ -1,0 +1,43 @@
+﻿python.exe : test_interface_apresenta_formulario_e_listagem 
+(test_os_independente.OrdensServicoTest.test_interface_apresenta_formulario_e_listagem) ... ok
+No linha:2 caractere:1
++ & 'C:\Program Files\PostgreSQL\18\pgAdmin 4\python\python.exe' -c "im ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_interface_...istagem) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_uc001_crud_persistente (test_os_independente.OrdensServicoTest.test_uc001_crud_persistente) ... ok
+test_uc002_consultar_filtrar_e_exportar_csv 
+(test_os_independente.OrdensServicoTest.test_uc002_consultar_filtrar_e_exportar_csv) ... ok
+test_uc002_filtros_paginacao_e_pdf (test_os_independente.OrdensServicoTest.test_uc002_filtros_paginacao_e_pdf) ... FAIL
+
+======================================================================
+FAIL: test_uc002_filtros_paginacao_e_pdf (test_os_independente.OrdensServicoTest.test_uc002_filtros_paginacao_e_pdf)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\maria\Projetos\Testes\projeto-testes\projeto-testes\mariana\testes\test_os_independente.py", line 60, 
+in test_uc002_filtros_paginacao_e_pdf
+    self.assertEqual(self.client.get("/api/ordens?" + query.replace("page=1", "page=2")).json, [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [{'custo': '150.00', 'data_abertura': '202[183 chars]ta'}] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+{'custo': '150.00', 'data_abertura': '2026-11-02', 'data_prevista': '2026-11-05', 'deletado': False, 'descricao': 
+'Limpeza programada dos paineis', 'id': 'OS-0001', 'prestador_id': 'P01', 'servico_id': 'S01', 'status': 'Aberta'}
+
++ []
+- [{'custo': '150.00',
+-   'data_abertura': '2026-11-02',
+-   'data_prevista': '2026-11-05',
+-   'deletado': False,
+-   'descricao': 'Limpeza programada dos paineis',
+-   'id': 'OS-0001',
+-   'prestador_id': 'P01',
+-   'servico_id': 'S01',
+-   'status': 'Aberta'}]
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.090s
+
+FAILED (failures=1)

@@ -2,8 +2,6 @@
 
 Responsável: Luca Lopes Marques. Escopo: Gestão de Serviços, UC001 a UC006 e requisitos RF001 a RF009.
 
-O projeto e os cenários já existiam antes desta sequência. O histórico anterior está preservado na branch `backup-antes-tdd` e no commit `3e36328`. As etapas abaixo registram trabalho novo e verificações reais; não representam a criação original da aplicação nem provam um ciclo TDD anterior que não foi registrado.
-
 1. `[BASE]` Registrar organização, requisitos, referências e plano.
 2. `[TESTES]` Reorganizar e executar os testes funcionais já existentes de Luca; registrar os resultados sem modificá-los para provocar falhas.
 3. `[RED]` Adicionar teste funcional para persistência em JSON e registrar a falha real antes da implementação.
