@@ -13,6 +13,7 @@ from werkzeug.exceptions import HTTPException
 from .domain import (DomainError, Store, account_view, assets_for, integer,
                      order_view, query, record, service_view)
 from .exports import csv_bytes, date_text, money, order_fields, pdf_bytes, service_fields
+from .ryan_alerts import register_alert_routes
 from .seeds import PERMISSIONS, PRESETS
 from .luca_services import save_service
 from .luca_storage import ServiceFile
@@ -332,26 +333,7 @@ def create_app():
             raise DomainError("Módulo não encontrado.", 404)
         return download(pdf_bytes("BVapp · Exportação individual", sections), name, "pdf")
 
-    @app.get("/api/v1/alertas")
-    @endpoint
-    def alerts():
-        require("ALERTA_VISUALIZAR")
-        fault("alertas.listar")
-        id = user()["id"]
-        rows = [deepcopy(a) | {"lido": id in a["leituras"], "lido_em": a["leituras"].get(id)}
-                for a in store.data["alertas"].values() if id in a["destinatarios"]]
-        return jsonify(sorted(rows, key=lambda a: a["created_at"], reverse=True))
-
-    @app.patch("/api/v1/alertas/<id>/leitura")
-    @endpoint
-    def read_alert(id):
-        require("ALERTA_VISUALIZAR")
-        fault("alertas.leitura")
-        row = store.data["alertas"].get(id)
-        if not row or user()["id"] not in row["destinatarios"]:
-            raise DomainError("Alerta não encontrado.", 404)
-        row["leituras"].setdefault(user()["id"], store.data["clock"])
-        return {"ok": True}
+    register_alert_routes(app, store, endpoint, require, fault, user)
 
     # Preparation API intentionally independent of the demo user's permissions.
     # It is available only on loopback, in this educational application.
