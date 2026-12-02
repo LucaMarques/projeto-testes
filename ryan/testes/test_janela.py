@@ -1,5 +1,9 @@
 import unittest
 
+import pytest
+
+pytestmark = pytest.mark.ryan
+
 from ryan.janela import manutencao_na_janela
 
 

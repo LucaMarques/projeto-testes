@@ -1,6 +1,6 @@
 # Projeto de testes
 
-Os testes de Luca ficam em [luca/testes](luca/testes/), os de Mariana em [mariana/testes](mariana/testes/); os cenários de Ryan e Thatyane permanecem em [functional_tests](functional_tests/).
+Os testes de Luca ficam em [luca/testes](luca/testes/), os de Mariana em [mariana/testes](mariana/testes/); os testes de Ryan ficam em [ryan/testes](ryan/testes/). Os cenários de Thatyane ficam em [functional_tests](functional_tests/).
 
 ## Aplicação para a atividade
 

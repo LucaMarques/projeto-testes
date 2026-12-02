@@ -28,10 +28,11 @@ Na pasta que contém run.py, com o ambiente Python ativo e Chrome instalado:
 ```sh
 python -m pip install -r requirements-test.txt
 python -m pytest -m ryan --headless
-python -m pytest ryan/testes -q
 python run.py
 ```
 
 Abra http://127.0.0.1:5000, entre como Gestora Ana e selecione a massa de Ryan no laboratório. O relógio da demonstração fica em 18/11/2026. A pasta ryan/testes contém os dez arquivos funcionais, com os roteiros originais e verificações executáveis. UC010 roda para dois destinos. As alternativas que dependem de decisão continuam identificadas nos roteiros.
 
 A janela inclui o sétimo dia. No laboratório, vencimentos de hoje entram e vencidos seguem a opção “Incluir vencidos”. O intervalo de um segundo usado no teste do agendador é exclusivo da massa de teste. O estado de alertas desta aplicação didática fica em memória.
+
+O marcador `ryan` seleciona também os testes unitários. O [relatório de execução](testes/resultados/execucao.xml) registra a validação conjunta.

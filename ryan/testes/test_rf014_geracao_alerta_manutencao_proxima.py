@@ -64,7 +64,7 @@
 # 
 # 2. Registrar os casos exatamente sete dias, hoje e vencido.
 # 
-# 3. Validar inclusão dos limites e política de vencimento em D03 antes de fixar o resultado de cada um.
+# 3. Conferir a inclusão do sétimo dia. Para hoje e vencidos, registrar a configuração do laboratório e consultar D03.
 # 
 # 4. Encerrar esta alternativa com resultado pendente, sem converter o comportamento do código em regra.
 # 
