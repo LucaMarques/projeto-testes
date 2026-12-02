@@ -100,9 +100,10 @@ import pytest
 from ryan.testes.ryan_support import abrir_feed, preparar
 
 
-pytestmark = [pytest.mark.ryan, pytest.mark.cenario("UC009", "FP")]
+pytestmark = pytest.mark.ryan
 
 
+@pytest.mark.cenario("UC009", "FP")
 def test_marcar_lido_preserva_segundo_alerta(ui, lab):
     preparar(lab, "ryan_feed")
     lab.prepare(lambda dados: dados["alertas"]["A02"]["leituras"].clear())
@@ -117,3 +118,23 @@ def test_marcar_lido_preserva_segundo_alerta(ui, lab):
     assert "Não lido" in ui.text(segundo)
     ui.click("#bell")
     assert "Visualizado" in ui.text("#notifications [data-alert-id='A01']")
+
+
+@pytest.mark.cenario("UC009", "A2")
+def test_falha_na_leitura_explica_erro_e_permite_tentar_novamente(ui, lab):
+    preparar(lab, "ryan_feed")
+    abrir_feed(ui)
+    alerta = "#feed [data-alert-id='A01']"
+    assert "Não lido" in ui.text(alerta)
+
+    lab.fault("alertas.leitura")
+    ui.click(alerta + " button")
+
+    aviso = ui.text("#notice[data-error='true']")
+    assert "Não foi possível marcar o alerta como visualizado" in aviso
+    assert "Não lido" in ui.text(alerta)
+    assert "G01" not in lab.state()["alertas"]["A01"]["leituras"]
+
+    ui.click(alerta + " button")
+    ui.wait.until(lambda _: "Visualizado" in ui.text(alerta))
+    assert "G01" in lab.state()["alertas"]["A01"]["leituras"]
