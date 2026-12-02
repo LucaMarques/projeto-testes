@@ -77,7 +77,47 @@
 # 
 # ## Referências e autoria
 # 
-# Requisitos: [RF03011–RF03013](../ryan/requisitos/requisitos-funcionais.md). Dúvidas: [pendências](../ryan/docs/pendencias.md). Implementação consultada: [evidências](../ryan/docs/evidencias-bvapp.md).
+# Requisitos: [RF03011–RF03013](../requisitos/requisitos-funcionais.md). Dúvidas: [pendências](../docs/pendencias.md). Implementação consultada: [evidências](../docs/evidencias-bvapp.md).
 # 
 # Responsável: Ryan Monteiro Gomes.
 # 
+
+import json
+from http.cookiejar import CookieJar
+from urllib.request import HTTPCookieProcessor, Request, build_opener
+
+import pytest
+from ryan.testes.ryan_support import executar, preparar
+
+
+pytestmark = pytest.mark.ryan
+
+
+@pytest.mark.cenario("UC005", "A1")
+def test_gestor_com_segundo_perfil_recebe(lab):
+    preparar(lab, "ryan_calculo")
+    lab.prepare(lambda dados: dados["users"]["G01"]["perfis"].append("Solicitante"))
+    executar(lab)
+    alertas = lab.state()["alertas"]
+    assert alertas
+    assert all("G01" in a["destinatarios"] for a in alertas.values())
+
+
+@pytest.mark.cenario("UC005", "FP")
+def test_somente_gestores_ativos_recebem(lab, base_url):
+    preparar(lab, "ryan_calculo")
+    executar(lab)
+    alertas = lab.state()["alertas"]
+    assert len(alertas) == 2
+    for alerta in alertas.values():
+        assert sorted(alerta["destinatarios"]) == ["G01", "G02"]
+    for usuario in ("G01", "G02", "U01", "U02"):
+        sessao = build_opener(HTTPCookieProcessor(CookieJar()))
+        login = Request(base_url + "/api/session",
+                        data=json.dumps({"user_id": usuario}).encode(),
+                        headers={"Content-Type": "application/json"})
+        with sessao.open(login, timeout=5) as resposta:
+            assert json.load(resposta)["user"]["id"] == usuario
+        with sessao.open(base_url + "/api/v1/alertas", timeout=5) as resposta:
+            recebidos = {item["id"] for item in json.load(resposta)}
+        assert recebidos == (set(alertas) if usuario in {"G01", "G02"} else set())

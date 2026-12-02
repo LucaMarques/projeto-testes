@@ -1,0 +1,10 @@
+﻿WARN `--no-project` was provided, but no project was found
+F                                                                        [100%]
+================================== FAILURES ===================================
+________ test_falha_na_leitura_explica_erro_e_permite_tentar_novamente ________
+ryan\testes\test_rf020_marcacao_alerta_visualizado.py:134: in test_falha_na_leitura_explica_erro_e_permite_tentar_novamente
+    assert "Não foi possível marcar o alerta como visualizado" in aviso
+E   AssertionError: assert 'Não foi possível marcar o alerta como visualizado' in 'Não foi possível concluir a operação. Nenhuma alteração foi confirmada.'
+=========================== short test summary info ===========================
+FAILED ryan/testes/test_rf020_marcacao_alerta_visualizado.py::test_falha_na_leitura_explica_erro_e_permite_tentar_novamente
+1 failed in 4.36s

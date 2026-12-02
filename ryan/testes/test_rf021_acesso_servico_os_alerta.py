@@ -77,7 +77,39 @@
 # 
 # ## Referências e autoria
 # 
-# Requisitos: [RF03011–RF03013](../ryan/requisitos/requisitos-funcionais.md). Dúvidas: [pendências](../ryan/docs/pendencias.md). Implementação consultada: [evidências](../ryan/docs/evidencias-bvapp.md).
+# Requisitos: [RF03011–RF03013](../requisitos/requisitos-funcionais.md). Dúvidas: [pendências](../docs/pendencias.md). Implementação consultada: [evidências](../docs/evidencias-bvapp.md).
 # 
 # Responsável: Ryan Monteiro Gomes.
 # 
+
+import pytest
+from ryan.testes.ryan_support import abrir_feed, preparar
+
+
+pytestmark = pytest.mark.ryan
+
+
+@pytest.mark.parametrize("alerta,destino", [("A01", "S01"), ("A02", "OS02")])
+@pytest.mark.cenario("UC010", "FP")
+def test_abrir_destino_vinculado(ui, lab, alerta, destino):
+    preparar(lab, "ryan_feed")
+    abrir_feed(ui)
+    ui.click(f"#feed [data-alert-id='{alerta}'] a")
+    assert destino == ui.text("#detail-body dd")
+
+
+@pytest.mark.cenario("UC010", "A1")
+@pytest.mark.parametrize("alerta,destino", [("A01", "S01"), ("A02", "S02")])
+def test_servicos_com_nomes_parecidos_abrem_pelo_id(ui, lab, alerta, destino):
+    preparar(lab, "ryan_feed")
+
+    def preparar_destinos(dados):
+        for id_alerta, id_servico in (("A01", "S01"), ("A02", "S02")):
+            nome = "Revisão da bomba " + id_servico[-1]
+            dados["servicos"][id_servico]["nome"] = nome
+            dados["alertas"][id_alerta].update(titulo=nome, destino_tipo="servico", destino_id=id_servico)
+
+    lab.prepare(preparar_destinos)
+    abrir_feed(ui)
+    ui.click(f"#feed [data-alert-id='{alerta}'] a")
+    assert destino == ui.text("#detail-body dd")
