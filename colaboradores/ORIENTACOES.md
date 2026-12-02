@@ -1,6 +1,6 @@
 # Trabalho dos integrantes
 
-Os testes automatizados ficam em `luca/testes/`, `mariana/testes/` e `ryan/testes/`. Os cenários de Thatyane ficam em `functional_tests/`. A [cópia de referência](referencia/README.md) preserva a versão remota integrada, e a versão anterior às mudanças de Luca permanece no commit `3e36328`. A existência desses arquivos não comprova um ciclo TDD nem uma execução bem-sucedida.
+Os cenários já entregues de Mariana, Ryan e Thatyane permanecem em `functional_tests/` e em suas respectivas pastas de documentação. Mariana também adicionou testes automatizados. A [cópia de referência](referencia/README.md) preserva a versão remota integrada, e a versão anterior às mudanças de Luca permanece no commit `3e36328`. A existência desses arquivos não comprova um ciclo TDD nem uma execução bem-sucedida.
 
 Cada integrante deve criar sua própria branch, revisar suas especificações e usar os prompts abaixo como ponto de partida. Não atribua a outra pessoa commits criados por você nem registre falhas artificiais como se fossem desenvolvimento original. Revise o trabalho gerado e os requisitos da disciplina antes da entrega.
 

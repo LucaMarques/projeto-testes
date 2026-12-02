@@ -58,15 +58,13 @@
 # 
 # Ponto de origem: FP.5.
 # 
-# 1. Provocar uma falha controlada na requisição de leitura.
+# 1. Em futura execução controlada, provocar falha na requisição de leitura.
 # 
-# 2. Conferir o aviso de erro específico da marcação de leitura.
+# 2. Conferir o tratamento observado no frontend: exibição de erro de marcação; registrar se houve resposta de sucesso indevida.
 # 
-# 3. Conferir que o alerta continua não lido na tela e no estado do servidor.
+# 3. Consultar novamente o estado persistido sem presumir que a tentativa foi salva.
 # 
-# 4. Repetir a ação e verificar a leitura na tela e no servidor.
-#
-# A política normativa de falhas permanece em D10.
+# 4. A política normativa de falhas permanece em D10; encerrar e registrar o ocorrido.
 # 
 # ## [A3] — Outro destinatário ou manutenção tratada — pendência
 # 
@@ -93,83 +91,7 @@
 # 
 # ## Referências e autoria
 # 
-# Requisitos: [RF03011–RF03013](../requisitos/requisitos-funcionais.md). Dúvidas: [pendências](../docs/pendencias.md). Implementação consultada: [evidências](../docs/evidencias-bvapp.md).
+# Requisitos: [RF03011–RF03013](../ryan/requisitos/requisitos-funcionais.md). Dúvidas: [pendências](../ryan/docs/pendencias.md). Implementação consultada: [evidências](../ryan/docs/evidencias-bvapp.md).
 # 
 # Responsável: Ryan Monteiro Gomes.
 # 
-
-import pytest
-from selenium.common.exceptions import StaleElementReferenceException
-from selenium.webdriver.support.ui import WebDriverWait
-from ryan.testes.ryan_support import abrir_feed, preparar
-
-
-pytestmark = pytest.mark.ryan
-
-
-def esperar_texto(ui, seletor, esperado):
-    espera = WebDriverWait(ui.driver, 12, ignored_exceptions=(StaleElementReferenceException,))
-
-    def texto_visivel(driver):
-        elemento = driver.find_element("css selector", seletor)
-        return elemento.is_displayed() and esperado in elemento.text
-
-    espera.until(texto_visivel)
-
-
-def marcar_lido(ui, seletor):
-    def clicar(driver):
-        botao = driver.find_element("css selector", seletor + " button")
-        if botao.is_displayed() and botao.is_enabled():
-            botao.click()
-            return True
-        return False
-
-    WebDriverWait(ui.driver, 12, ignored_exceptions=(StaleElementReferenceException,)).until(clicar)
-
-
-@pytest.mark.cenario("UC009", "FP")
-def test_marcar_lido_preserva_segundo_alerta(ui, lab):
-    preparar(lab, "ryan_feed")
-    lab.prepare(lambda dados: dados["alertas"]["A02"]["leituras"].clear())
-    abrir_feed(ui)
-    primeiro = "#feed [data-alert-id='A01']"
-    segundo = "#feed [data-alert-id='A02']"
-    esperar_texto(ui, segundo, "Não lido")
-    marcar_lido(ui, primeiro)
-    esperar_texto(ui, primeiro, "Visualizado")
-    ui.driver.refresh()
-    esperar_texto(ui, primeiro, "Visualizado")
-    esperar_texto(ui, segundo, "Não lido")
-    ui.click("#bell")
-    esperar_texto(ui, "#notifications [data-alert-id='A01']", "Visualizado")
-
-
-@pytest.mark.cenario("UC009", "A1")
-def test_consultar_feed_preserva_alerta_pendente(ui, lab):
-    preparar(lab, "ryan_feed")
-    abrir_feed(ui)
-    esperar_texto(ui, "#feed [data-alert-id='A01']", "Não lido")
-    ui.driver.refresh()
-    esperar_texto(ui, "#feed [data-alert-id='A01']", "Não lido")
-    assert "G01" not in lab.state()["alertas"]["A01"]["leituras"]
-
-
-@pytest.mark.cenario("UC009", "A2")
-def test_falha_na_leitura_explica_erro_e_permite_tentar_novamente(ui, lab):
-    preparar(lab, "ryan_feed")
-    abrir_feed(ui)
-    alerta = "#feed [data-alert-id='A01']"
-    esperar_texto(ui, alerta, "Não lido")
-
-    lab.fault("alertas.leitura")
-    marcar_lido(ui, alerta)
-
-    aviso = ui.text("#notice[data-error='true']")
-    assert "Não foi possível marcar o alerta como visualizado" in aviso
-    esperar_texto(ui, alerta, "Não lido")
-    assert "G01" not in lab.state()["alertas"]["A01"]["leituras"]
-
-    marcar_lido(ui, alerta)
-    esperar_texto(ui, alerta, "Visualizado")
-    assert "G01" in lab.state()["alertas"]["A01"]["leituras"]

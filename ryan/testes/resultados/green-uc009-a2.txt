@@ -1,3 +1,0 @@
-﻿WARN `--no-project` was provided, but no project was found
-.                                                                        [100%]
-1 passed in 5.13s

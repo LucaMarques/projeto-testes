@@ -77,37 +77,7 @@
 # 
 # ## Referências e autoria
 # 
-# Requisitos: [RF03011–RF03013](../requisitos/requisitos-funcionais.md). Dúvidas: [pendências](../docs/pendencias.md). Implementação consultada: [evidências](../docs/evidencias-bvapp.md).
+# Requisitos: [RF03011–RF03013](../ryan/requisitos/requisitos-funcionais.md). Dúvidas: [pendências](../ryan/docs/pendencias.md). Implementação consultada: [evidências](../ryan/docs/evidencias-bvapp.md).
 # 
 # Responsável: Ryan Monteiro Gomes.
 # 
-
-import pytest
-from ryan.testes.ryan_support import abrir_feed, executar, preparar
-
-
-pytestmark = pytest.mark.ryan
-
-
-@pytest.mark.cenario("UC008", "A1")
-def test_lista_sem_alertas_para_o_gestor(ui, lab):
-    preparar(lab, "ryan_feed")
-    def deixar_apenas_outro_destinatario(dados):
-        for alerta in dados["alertas"].values():
-            alerta["destinatarios"] = ["G02"]
-    lab.prepare(deixar_apenas_outro_destinatario)
-    abrir_feed(ui)
-    ui.wait_visible("#feed .empty")
-    assert not ui.driver.find_elements("css selector", "#feed [data-alert-id]")
-
-
-@pytest.mark.cenario("UC008", "FP")
-def test_feed_recebe_novo_alerta_sem_recarregar(ui, lab):
-    preparar(lab, "ryan_feed")
-    abrir_feed(ui)
-    cartao = ui.text("#feed [data-alert-id='A01']")
-    for valor in ("Revisão da bomba", "Bomba do bloco A", "23/11/2026", "ativo"):
-        assert valor in cartao
-    assert "detalhe=S03" not in ui.driver.find_element("id", "feed").get_attribute("innerHTML")
-    executar(lab)
-    ui.wait_visible("#feed a[href*='detalhe=S03']")

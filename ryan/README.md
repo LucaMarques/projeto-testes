@@ -1,6 +1,6 @@
 # BVapp — Gestão de Alertas de Serviços
 
-Autor: Ryan Monteiro Gomes. Gestão de alertas preventivos, com janela de sete dias corridos.
+Autor: Ryan Monteiro Gomes. Entrega documental de dez cenários; nenhuma implementação ou execução de testes integra este pacote.
 
 ## Organização
 
@@ -14,25 +14,26 @@ Autor: Ryan Monteiro Gomes. Gestão de alertas preventivos, com janela de sete d
 
 UC identifica o cenário; FP identifica o fluxo principal; A1, A2 e A3 identificam alternativas; RN1 identifica as regras. Cada fluxo reinicia sua numeração em 1. Uma referência como UC009/FP.4 identifica uma ação específica. As alternativas indicam ponto de origem, preparação e retorno ou encerramento.
 
-O escopo normativo é RF03011–RF03013 e seus 17 critérios de aceitação. A análise original do BVapp está em docs/evidencias-bvapp.md. Os testes desta entrega exercitam a aplicação didática do grupo. O CRUD genérico existente no sistema não foi incorporado como requisito aprovado de manutenção preventiva.
+O escopo normativo é RF03011–RF03013 e seus 17 critérios de aceitação. O código foi consultado estaticamente para identificar telas, ações e diferenças; não foi executado. O CRUD genérico existente no sistema não foi incorporado como requisito aprovado de manutenção preventiva.
 
 
 ## Numeração neste projeto
 
 Os dez arquivos de Ryan usam **RF012 a RF021**, continuando a numeração após Mariana. Esses números identificam os arquivos neste projeto e não substituem os requisitos originais **RF03011 a RF03013**, os critérios de aceitação ou os casos **UC001 a UC010**.
 
-## Execução pelo terminal do VS Code
+Os cenários foram convertidos em arquivos Python inteiramente comentados, com os links ajustados à estrutura atual. A automação ainda não foi implementada.
 
-Na pasta que contém run.py, com o ambiente Python ativo e Chrome instalado:
+| Identificador local | Caso original | Arquivo de teste |
+| --- | --- | --- |
+| RF012 | UC001 | [test_rf012_verificacao_automatica_alertas.py](../functional_tests/test_rf012_verificacao_automatica_alertas.py) |
+| RF013 | UC002 | [test_rf013_calculo_proxima_manutencao.py](../functional_tests/test_rf013_calculo_proxima_manutencao.py) |
+| RF014 | UC003 | [test_rf014_geracao_alerta_manutencao_proxima.py](../functional_tests/test_rf014_geracao_alerta_manutencao_proxima.py) |
+| RF015 | UC004 | [test_rf015_prevencao_alertas_duplicados.py](../functional_tests/test_rf015_prevencao_alertas_duplicados.py) |
+| RF016 | UC005 | [test_rf016_envio_alerta_gestores_tecnicos.py](../functional_tests/test_rf016_envio_alerta_gestores_tecnicos.py) |
+| RF017 | UC006 | [test_rf017_notificacao_informacoes_completas.py](../functional_tests/test_rf017_notificacao_informacoes_completas.py) |
+| RF018 | UC007 | [test_rf018_registro_envio_historico.py](../functional_tests/test_rf018_registro_envio_historico.py) |
+| RF019 | UC008 | [test_rf019_consulta_atualizacao_lista_alertas.py](../functional_tests/test_rf019_consulta_atualizacao_lista_alertas.py) |
+| RF020 | UC009 | [test_rf020_marcacao_alerta_visualizado.py](../functional_tests/test_rf020_marcacao_alerta_visualizado.py) |
+| RF021 | UC010 | [test_rf021_acesso_servico_os_alerta.py](../functional_tests/test_rf021_acesso_servico_os_alerta.py) |
 
-```sh
-python -m pip install -r requirements-test.txt
-python -m pytest -m ryan --headless
-python run.py
-```
-
-Abra http://127.0.0.1:5000, entre como Gestora Ana e selecione a massa de Ryan no laboratório. O relógio da demonstração fica em 18/11/2026. A pasta ryan/testes contém os dez arquivos funcionais, com os roteiros originais e verificações executáveis. UC010 roda para dois destinos. As alternativas que dependem de decisão continuam identificadas nos roteiros.
-
-A janela inclui o sétimo dia. No laboratório, vencimentos de hoje entram e vencidos seguem a opção “Incluir vencidos”. O intervalo de um segundo usado no teste do agendador é exclusivo da massa de teste. O estado de alertas desta aplicação didática fica em memória.
-
-O marcador `ryan` seleciona também os testes unitários. O [relatório JUnit](testes/resultados/execucao.xml) registra a execução anterior ao ciclo de TDD do UC009/A2. Os comandos e as saídas desse ciclo estão no [registro de TDD](testes/resultados/README.md).
+Fonte: [repositório de Ryan](https://github.com/Ryann702/bvapp-alertas-github).
