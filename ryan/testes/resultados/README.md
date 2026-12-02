@@ -25,5 +25,9 @@ uv run --no-project --python 3.14 --with-requirements requirements-test.txt pyth
 
 ## Revisão de Luca
 
+Em 02/12/2026, a suíte selecionada com `-m ryan --headless` passou com 23 testes e 4 subtestes. O arquivo do UC009 passou em cinco execuções consecutivas, com três testes em cada execução. A [rastreabilidade](../../docs/rastreabilidade.md) identifica as alternativas exercitadas e as decisões pendentes.
+
+Na execução conjunta com `python -m pytest --headless -q --tb=short`, passaram 304 testes e 4 subtestes. O teste `mariana/testes/test_rf005_manter_ordem_servico.py::test_consultar_ordem_servico` excedeu o tempo de espera pela tabela e passou ao ser repetido isoladamente.
+
 - [ ] Conferir a falha registrada no RED e a aprovação do mesmo teste no GREEN.
 - [ ] Executar a suíte de Ryan para revisar a alteração no arquivo compartilhado `app/static/app.js`.

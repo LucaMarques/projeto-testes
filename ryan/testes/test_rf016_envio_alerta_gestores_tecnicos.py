@@ -90,9 +90,20 @@ import pytest
 from ryan.testes.ryan_support import executar, preparar
 
 
-pytestmark = [pytest.mark.ryan, pytest.mark.cenario("UC005", "FP")]
+pytestmark = pytest.mark.ryan
 
 
+@pytest.mark.cenario("UC005", "A1")
+def test_gestor_com_segundo_perfil_recebe(lab):
+    preparar(lab, "ryan_calculo")
+    lab.prepare(lambda dados: dados["users"]["G01"]["perfis"].append("Solicitante"))
+    executar(lab)
+    alertas = lab.state()["alertas"]
+    assert alertas
+    assert all("G01" in a["destinatarios"] for a in alertas.values())
+
+
+@pytest.mark.cenario("UC005", "FP")
 def test_somente_gestores_ativos_recebem(lab, base_url):
     preparar(lab, "ryan_calculo")
     executar(lab)

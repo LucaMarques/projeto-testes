@@ -86,9 +86,18 @@ import pytest
 from ryan.testes.ryan_support import executar, preparar
 
 
-pytestmark = [pytest.mark.ryan, pytest.mark.cenario("UC004", "FP")]
+pytestmark = pytest.mark.ryan
 
 
+@pytest.mark.cenario("UC004", "A1")
+def test_preserva_alerta_preexistente(lab):
+    preparar(lab, "ryan_feed")
+    executar(lab)
+    ids = [a["id"] for a in lab.state()["alertas"].values() if a["servico_id"] == "S01"]
+    assert ids == ["A01"]
+
+
+@pytest.mark.cenario("UC004", "FP")
 def test_segunda_verificacao_preserva_alertas_e_historico(lab):
     preparar(lab, "ryan_duplicidade")
     assert executar(lab)["criados"] == 2

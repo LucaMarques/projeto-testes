@@ -101,4 +101,5 @@ def test_janela_inclui_setimo_dia_e_exclui_oitavo(lab):
     assert "S02" not in servicos
     lab.clock("2026-11-20T12:00:00+00:00")
     executar(lab)
-    assert any(a["servico_id"] == "S02" for a in lab.state()["alertas"].values())
+    assert any(a["servico_id"] == "S02" and a["previsao"] == "2026-11-26"
+               for a in lab.state()["alertas"].values())

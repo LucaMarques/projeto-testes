@@ -99,10 +99,33 @@
 # 
 
 import pytest
+from selenium.common.exceptions import StaleElementReferenceException
+from selenium.webdriver.support.ui import WebDriverWait
 from ryan.testes.ryan_support import abrir_feed, preparar
 
 
 pytestmark = pytest.mark.ryan
+
+
+def esperar_texto(ui, seletor, esperado):
+    espera = WebDriverWait(ui.driver, 12, ignored_exceptions=(StaleElementReferenceException,))
+
+    def texto_visivel(driver):
+        elemento = driver.find_element("css selector", seletor)
+        return elemento.is_displayed() and esperado in elemento.text
+
+    espera.until(texto_visivel)
+
+
+def marcar_lido(ui, seletor):
+    def clicar(driver):
+        botao = driver.find_element("css selector", seletor + " button")
+        if botao.is_displayed() and botao.is_enabled():
+            botao.click()
+            return True
+        return False
+
+    WebDriverWait(ui.driver, 12, ignored_exceptions=(StaleElementReferenceException,)).until(clicar)
 
 
 @pytest.mark.cenario("UC009", "FP")
@@ -112,14 +135,24 @@ def test_marcar_lido_preserva_segundo_alerta(ui, lab):
     abrir_feed(ui)
     primeiro = "#feed [data-alert-id='A01']"
     segundo = "#feed [data-alert-id='A02']"
-    assert "Não lido" in ui.text(segundo)
-    ui.click(primeiro + " button")
-    ui.wait.until(lambda _: "Visualizado" in ui.text(primeiro))
+    esperar_texto(ui, segundo, "Não lido")
+    marcar_lido(ui, primeiro)
+    esperar_texto(ui, primeiro, "Visualizado")
     ui.driver.refresh()
-    assert "Visualizado" in ui.text(primeiro)
-    assert "Não lido" in ui.text(segundo)
+    esperar_texto(ui, primeiro, "Visualizado")
+    esperar_texto(ui, segundo, "Não lido")
     ui.click("#bell")
-    assert "Visualizado" in ui.text("#notifications [data-alert-id='A01']")
+    esperar_texto(ui, "#notifications [data-alert-id='A01']", "Visualizado")
+
+
+@pytest.mark.cenario("UC009", "A1")
+def test_consultar_feed_preserva_alerta_pendente(ui, lab):
+    preparar(lab, "ryan_feed")
+    abrir_feed(ui)
+    esperar_texto(ui, "#feed [data-alert-id='A01']", "Não lido")
+    ui.driver.refresh()
+    esperar_texto(ui, "#feed [data-alert-id='A01']", "Não lido")
+    assert "G01" not in lab.state()["alertas"]["A01"]["leituras"]
 
 
 @pytest.mark.cenario("UC009", "A2")
@@ -127,16 +160,16 @@ def test_falha_na_leitura_explica_erro_e_permite_tentar_novamente(ui, lab):
     preparar(lab, "ryan_feed")
     abrir_feed(ui)
     alerta = "#feed [data-alert-id='A01']"
-    assert "Não lido" in ui.text(alerta)
+    esperar_texto(ui, alerta, "Não lido")
 
     lab.fault("alertas.leitura")
-    ui.click(alerta + " button")
+    marcar_lido(ui, alerta)
 
     aviso = ui.text("#notice[data-error='true']")
     assert "Não foi possível marcar o alerta como visualizado" in aviso
-    assert "Não lido" in ui.text(alerta)
+    esperar_texto(ui, alerta, "Não lido")
     assert "G01" not in lab.state()["alertas"]["A01"]["leituras"]
 
-    ui.click(alerta + " button")
-    ui.wait.until(lambda _: "Visualizado" in ui.text(alerta))
+    marcar_lido(ui, alerta)
+    esperar_texto(ui, alerta, "Visualizado")
     assert "G01" in lab.state()["alertas"]["A01"]["leituras"]

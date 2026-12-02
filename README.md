@@ -4,7 +4,7 @@ Os testes de Luca ficam em [luca/testes](luca/testes/), os de Mariana em [marian
 
 ## Aplicação para a atividade
 
-O projeto inclui uma versão didática integrada do BVapp, com **Flask e dados fictícios**. A mesma aplicação apresenta Serviços, Ordens de Serviço e Alertas. Ao iniciar por `run.py`, serviços e ordens são persistidos em arquivos JSON; os demais dados permanecem em memória. Não precisa de Docker nem banco de dados. Os testes de Luca e Mariana estão automatizados com Selenium e pytest; os cenários dos outros integrantes permanecem documentais.
+O projeto inclui uma versão didática integrada do BVapp, com **Flask e dados fictícios**. A mesma aplicação apresenta Serviços, Ordens de Serviço e Alertas. Ao iniciar por `run.py`, serviços e ordens são persistidos em arquivos JSON; os demais dados permanecem em memória. Não precisa de Docker nem banco de dados. Os testes de Luca, Mariana e Ryan usam pytest e Selenium. Os cenários de Thatyane estão em `functional_tests/`.
 
 ```powershell
 python -m venv .venv

@@ -82,9 +82,21 @@ import pytest
 from selenium.webdriver.support.ui import WebDriverWait
 
 
-pytestmark = [pytest.mark.ryan, pytest.mark.cenario("UC001", "FP")]
+pytestmark = pytest.mark.ryan
 
 
+@pytest.mark.cenario("UC001", "A1")
+def test_rotina_automatica_sem_servicos(lab):
+    lab.reset("vazio")
+    lab.call("/config", "POST", {"scheduler_enabled": True, "interval_seconds": 1})
+    registros = WebDriverWait(lab, 8).until(lambda _: lab.state()["execucoes"])
+    assert registros[0]["origem"] == "automática"
+    assert registros[0]["status"] == "concluída"
+    assert registros[0]["criados"] == 0
+    assert lab.state()["alertas"] == {}
+
+
+@pytest.mark.cenario("UC001", "FP")
 def test_dois_disparos_automaticos(lab):
     lab.reset("ryan_rotina")
     lab.call("/config", "POST", {"interval_seconds": 1})

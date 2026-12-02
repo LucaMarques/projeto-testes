@@ -86,9 +86,23 @@ import pytest
 from ryan.testes.ryan_support import abrir_feed, executar, preparar
 
 
-pytestmark = [pytest.mark.ryan, pytest.mark.cenario("UC006", "FP")]
+pytestmark = pytest.mark.ryan
 
 
+@pytest.mark.cenario("UC006", "A1")
+def test_notificacao_com_nome_longo(ui, lab):
+    preparar(lab, "ryan_calculo")
+    nome = "Revisão preventiva da bomba de circulação do sistema de refrigeração do bloco A"
+    lab.prepare(lambda dados: dados["servicos"]["S01"].update(nome=nome))
+    executar(lab)
+    abrir_feed(ui)
+    ui.click("#bell")
+    cartao = ui.text("#notifications article:has(a[href*='detalhe=S01'])")
+    for valor in (nome, "Bomba do bloco A", "23/11/2026", "30 dias"):
+        assert valor in cartao
+
+
+@pytest.mark.cenario("UC006", "FP")
 def test_conteudo_da_notificacao(ui, lab):
     preparar(lab, "ryan_calculo")
     executar(lab)
