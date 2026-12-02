@@ -303,8 +303,9 @@ def test_falha_consulta_ordenacao_invalida_e_erro_exportacao(consulta, lab):
     assert invalid_sort["status"] == 400
     assert "Ordenação" in invalid_sort["json"]["error"]
 
-    # Volta à consulta válida e provoca falha na exportação
-    consulta.search("")
+    # Recarrega a lista válida e provoca falha na exportação
+    consulta.driver.get(consulta.base_url + "/tipos-servico")
+    consulta.wait_list()
     lab.fault("tipos.exportar")
     consulta.download("pdf", error=True)
     assert_no_internal_error(consulta.text('#notice[data-error="true"]'))

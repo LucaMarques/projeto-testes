@@ -402,7 +402,7 @@ document.addEventListener('submit',async event=>{
   try {
     if(form.id==='login-form') {await api('/api/session','POST',values);state.alertSignature='';await navigate('/servicos');}
     else if(form.id==='record-form') await saveForm(form);
-    else if(form.id==='search-form') {state.params.set('busca',values.busca.trim());state.params.set('page','1');urlParams();await loadList();}
+    else if(form.id==='search-form') {const term=values.busca.trim(); if(term) state.params.set('busca',term); else state.params.delete('busca'); state.params.set('page','1');urlParams();await loadList();}
     else if(form.id==='filter-form') {
       for(const [key,value] of Object.entries(values)) {if(value)state.params.set(key,value);else state.params.delete(key);}
       state.params.set('page','1');urlParams();await loadList();

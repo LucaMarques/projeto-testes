@@ -17,7 +17,7 @@ from .seeds import PERMISSIONS, PRESETS
 from .luca_services import save_service
 from .luca_storage import ServiceFile
 from .thatyane_storage import ServiceTypeFile
-from .thatyane_tipos import remove_type, save_type, type_view
+from .thatyane_tipos import query_types, remove_type, save_type, type_fields, type_view
 
 
 def create_app():
@@ -230,12 +230,13 @@ def create_app():
             return persist_type_change(lambda: save_type(store.data, body())), 201
         require("SERVICO_LISTAR")
         fault("tipos.listar")
-        rows = [type_view(t) for t in store.data["tipos"].values() if not t.get("deletado")]
-        rows.sort(key=lambda r: (r["nome"].casefold(), r["id"]))
+        rows = query_types(store.data, request.args)
         if not request.path.endswith("paginacao"):
             return jsonify(rows)
         page = integer(request.args.get("page", 1), "Página", 1)
         size = integer(request.args.get("page_size", 10), "Itens por página", 1)
+        if size > 200:
+            raise DomainError("Use até 200 itens por página.")
         return {"items": rows[(page-1)*size:page*size], "total": len(rows), "page": page, "page_size": size}
 
     @app.route("/api/v1/tipos_servico/<id>", methods=["GET", "PUT", "DELETE"])
@@ -326,20 +327,23 @@ def create_app():
     @app.get("/api/v1/<module>/exportar/<format>")
     @endpoint
     def export_list(module, format):
-        if module not in ("servicos", "ordens_servico"):
+        if module not in ("servicos", "ordens_servico", "tipos_servico"):
             raise DomainError("Módulo não encontrado.", 404)
         service = module == "servicos"
-        require("SERVICO_LISTAR" if service else "OS_LISTAR")
+        types = module == "tipos_servico"
+        require("SERVICO_LISTAR" if (service or types) else "OS_LISTAR")
         if format not in ("csv", "pdf"):
             raise DomainError("Formato não suportado.")
-        fault("servicos.exportar" if service else "ordens.exportar")
-        rows = query(store.data, "servicos" if service else "ordens", request.args)
+        fault("servicos.exportar" if service else "tipos.exportar" if types else "ordens.exportar")
+        rows = query_types(store.data, request.args) if types else query(store.data, "servicos" if service else "ordens", request.args)
         if not rows:
             raise DomainError("Não há dados disponíveis para exportação", 422)
-        fields = [service_fields(r) if service else order_fields(r, extended=format == "csv") for r in rows]
-        content = csv_bytes(fields) if format == "csv" else pdf_bytes("Serviços" if service else "Ordens de Serviço", [(f"Registro {i+1}", f) for i,f in enumerate(fields)])
+        fields = [type_fields(r) if types else service_fields(r) if service else order_fields(r, extended=format == "csv") for r in rows]
+        title = "Tipos de Serviço" if types else "Serviços" if service else "Ordens de Serviço"
+        prefix = "tipos_servico_" if types else "exportacao_servicos_" if service else "ordens_servico_"
+        content = csv_bytes(fields) if format == "csv" else pdf_bytes(title, [(f"Registro {i+1}", f) for i,f in enumerate(fields)])
         stamp = datetime.fromisoformat(store.data["clock"]).strftime("%Y%m%d_%H%M%S")
-        return download(content, ("exportacao_servicos_" if service else "ordens_servico_")+stamp+"."+format, format)
+        return download(content, prefix+stamp+"."+format, format)
 
     @app.get("/api/v1/<module>/<id>/export")
     @endpoint

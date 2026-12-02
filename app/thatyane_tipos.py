@@ -60,6 +60,28 @@ def save_type(data, payload, id=None):
     return type_view(row)
 
 
+def type_fields(row):
+    return {"Nome": row["nome"], "Descrição": row["descricao"]}
+
+
+def query_types(data, params):
+    rows = [type_view(t) for t in data["tipos"].values() if not t.get("deletado")]
+    term = params.get("busca", "").strip().casefold()
+    if term:
+        rows = [
+            r for r in rows
+            if term in r["nome"].casefold()
+            or term in r["descricao"].casefold()
+            or term in r["id"].casefold()
+        ]
+    sort = params.get("order_by", "nome")
+    direction = params.get("order_dir", "asc")
+    if sort not in ("nome", "descricao") or direction not in ("asc", "desc"):
+        raise DomainError("Ordenação inválida.")
+    rows.sort(key=lambda r: (r[sort].casefold(), r["id"]), reverse=(direction == "desc"))
+    return rows
+
+
 def remove_type(data, id):
     row = record(data, "tipos", id)
     if any(
