@@ -88,16 +88,16 @@ Os testes **RF012 a RF021**, correspondentes aos casos originais **UC001 a UC010
 
 | Identificador local | Caso original | Arquivo de teste |
 | --- | --- | --- |
-| RF012 | UC001 | [test_rf012_verificacao_automatica_alertas.py](functional_tests/test_rf012_verificacao_automatica_alertas.py) |
-| RF013 | UC002 | [test_rf013_calculo_proxima_manutencao.py](functional_tests/test_rf013_calculo_proxima_manutencao.py) |
-| RF014 | UC003 | [test_rf014_geracao_alerta_manutencao_proxima.py](functional_tests/test_rf014_geracao_alerta_manutencao_proxima.py) |
-| RF015 | UC004 | [test_rf015_prevencao_alertas_duplicados.py](functional_tests/test_rf015_prevencao_alertas_duplicados.py) |
-| RF016 | UC005 | [test_rf016_envio_alerta_gestores_tecnicos.py](functional_tests/test_rf016_envio_alerta_gestores_tecnicos.py) |
-| RF017 | UC006 | [test_rf017_notificacao_informacoes_completas.py](functional_tests/test_rf017_notificacao_informacoes_completas.py) |
-| RF018 | UC007 | [test_rf018_registro_envio_historico.py](functional_tests/test_rf018_registro_envio_historico.py) |
-| RF019 | UC008 | [test_rf019_consulta_atualizacao_lista_alertas.py](functional_tests/test_rf019_consulta_atualizacao_lista_alertas.py) |
-| RF020 | UC009 | [test_rf020_marcacao_alerta_visualizado.py](functional_tests/test_rf020_marcacao_alerta_visualizado.py) |
-| RF021 | UC010 | [test_rf021_acesso_servico_os_alerta.py](functional_tests/test_rf021_acesso_servico_os_alerta.py) |
+| RF012 | UC001 | [test_rf012_verificacao_automatica_alertas.py](ryan/testes/test_rf012_verificacao_automatica_alertas.py) |
+| RF013 | UC002 | [test_rf013_calculo_proxima_manutencao.py](ryan/testes/test_rf013_calculo_proxima_manutencao.py) |
+| RF014 | UC003 | [test_rf014_geracao_alerta_manutencao_proxima.py](ryan/testes/test_rf014_geracao_alerta_manutencao_proxima.py) |
+| RF015 | UC004 | [test_rf015_prevencao_alertas_duplicados.py](ryan/testes/test_rf015_prevencao_alertas_duplicados.py) |
+| RF016 | UC005 | [test_rf016_envio_alerta_gestores_tecnicos.py](ryan/testes/test_rf016_envio_alerta_gestores_tecnicos.py) |
+| RF017 | UC006 | [test_rf017_notificacao_informacoes_completas.py](ryan/testes/test_rf017_notificacao_informacoes_completas.py) |
+| RF018 | UC007 | [test_rf018_registro_envio_historico.py](ryan/testes/test_rf018_registro_envio_historico.py) |
+| RF019 | UC008 | [test_rf019_consulta_atualizacao_lista_alertas.py](ryan/testes/test_rf019_consulta_atualizacao_lista_alertas.py) |
+| RF020 | UC009 | [test_rf020_marcacao_alerta_visualizado.py](ryan/testes/test_rf020_marcacao_alerta_visualizado.py) |
+| RF021 | UC010 | [test_rf021_acesso_servico_os_alerta.py](ryan/testes/test_rf021_acesso_servico_os_alerta.py) |
 
 ## Documentação de Ryan
 
