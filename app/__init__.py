@@ -17,7 +17,7 @@ from .seeds import PERMISSIONS, PRESETS
 from .luca_services import save_service
 from .luca_storage import ServiceFile
 from .thatyane_storage import ServiceTypeFile
-from .thatyane_tipos import query_types, remove_type, save_type, type_fields, type_view
+from .thatyane_tipos import query_types, remove_type, save_type, set_type_status, type_fields, type_view
 
 
 def create_app():
@@ -240,16 +240,19 @@ def create_app():
         return {"items": rows[(page-1)*size:page*size], "total": len(rows), "page": page, "page_size": size}
 
     @app.route("/api/v1/tipos_servico/<id>", methods=["GET", "PUT", "DELETE"])
+    @app.route("/api/v1/tipos_servico/<id>/status", methods=["PATCH"])
     @endpoint
     def service_type_item(id):
-        permission = {"GET": "VISUALIZAR", "PUT": "EDITAR", "DELETE": "EXCLUIR"}[request.method]
+        permission = {"GET": "VISUALIZAR", "PUT": "EDITAR", "PATCH": "EDITAR", "DELETE": "EXCLUIR"}[request.method]
         require("SERVICO_" + permission)
-        fault("tipos." + {"GET": "detalhe", "PUT": "editar", "DELETE": "excluir"}[request.method])
+        fault("tipos." + {"GET": "detalhe", "PUT": "editar", "PATCH": "status", "DELETE": "excluir"}[request.method])
         row = record(store.data, "tipos", id)
         if request.method == "GET":
             return type_view(row)
         if request.method == "PUT":
             return persist_type_change(lambda: save_type(store.data, body(), id))
+        if request.method == "PATCH":
+            return persist_type_change(lambda: set_type_status(store.data, id, body()))
         return persist_type_change(lambda: remove_type(store.data, id))
 
     @app.route("/api/v1/ordens_servico/", methods=["GET", "POST"], strict_slashes=False)
@@ -374,6 +377,23 @@ def create_app():
                     "Lançamento":date_text(account["data_lancamento"])} if account else {"Informação":"Nenhuma conta associada"}))
             stamp = datetime.fromisoformat(d["clock"]).strftime("%Y%m%d_%H%M%S")
             name = f"ordem_servico_{id}_{stamp}.pdf"
+        elif module == "tipos_servico":
+            require("SERVICO_VISUALIZAR")
+            fault("tipos.exportar_individual")
+            row = type_view(record(d, "tipos", id))
+            sections = [("Tipo de Serviço", {"Nome": row["nome"], "Descrição": row["descricao"]})]
+            linked = [s for s in d["servicos"].values() if s.get("tipo_servico_id") == id and not s.get("deletado")]
+            if linked:
+                sections += [
+                    ("Serviço " + s["id"], {
+                        "Nome": s["nome"],
+                        "Periodicidade": "Não recorrente" if not s["periodicidade"] else f"{s['periodicidade']} dias",
+                    })
+                    for s in linked
+                ]
+            else:
+                sections.append(("Serviços associados", {"Informação": "Nenhum serviço associado"}))
+            name = f"tipo_servico_{id}.pdf"
         else:
             raise DomainError("Módulo não encontrado.", 404)
         return download(pdf_bytes("BVapp · Exportação individual", sections), name, "pdf")

@@ -224,7 +224,10 @@ function confirmation(text, callback) {
 async function openDetail(module,id,fromService=false) {
   state.detail={module,id,fromService,tab:'details',version:0};
   const root=$('#detail-content');
-  root.innerHTML=`<button class="close" data-action="close-detail">Fechar</button><h2>${module==='servicos'?'Serviço':'Ordem de Serviço'} · ${esc(id)}</h2><div class="tabs"><button class="active" data-action="tab" data-tab="details">Detalhes</button><button data-action="tab" data-tab="assets">Ativos associados</button>${fromService?'':`<button data-action="tab" data-tab="${module==='servicos'?'orders':'account'}">${module==='servicos'?'Histórico de Ordens de Serviço':'Conta associada'}</button>`}</div><div id="detail-body"></div>${fromService?'':'<footer><button class="primary" data-action="export-individual">Exportar PDF</button></footer>'}`;
+  const types=module==='tipos';
+  const title=types?'Tipo de Serviço':`${module==='servicos'?'Serviço':'Ordem de Serviço'} · ${esc(id)}`;
+  const tabs=types?'':`<div class="tabs"><button class="active" data-action="tab" data-tab="details">Detalhes</button><button data-action="tab" data-tab="assets">Ativos associados</button>${fromService?'':`<button data-action="tab" data-tab="${module==='servicos'?'orders':'account'}">${module==='servicos'?'Histórico de Ordens de Serviço':'Conta associada'}</button>`}</div>`;
+  root.innerHTML=`<button class="close" data-action="close-detail">Fechar</button><h2>${title}</h2>${tabs}<div id="detail-body"></div>${fromService?'':'<footer><button class="primary" data-action="export-individual">Exportar PDF</button></footer>'}`;
   if(!$('#details').open) $('#details').showModal();
   await detailTab('details');
 }
@@ -239,7 +242,8 @@ async function detailTab(tab) {
     const row=await api(base+suffix);
     if(current!==state.detail||version!==current.version) return;
     if(tab==='details') {
-      box.innerHTML=current.module==='servicos'?dl({'Identificador':row.id,'Nome':row.nome,'Tipo':row.tipo_servico,'Descrição':row.descricao,
+      box.innerHTML=current.module==='tipos'?dl({'Nome':row.nome,'Descrição':row.descricao}):
+        current.module==='servicos'?dl({'Identificador':row.id,'Nome':row.nome,'Tipo':row.tipo_servico,'Descrição':row.descricao,
         'Periodicidade':row.periodicidade+' dias','Status':row.status,'Data de início':date(row.data_inicio),'Última realização':date(row.data_ultima_realizacao),
         'Próxima execução':row.proxima_execucao?date(row.proxima_execucao):'Não se aplica','Criação (UTC)':row.created_at}):
         dl({'Identificador':row.id,'Status':row.status,'Serviço':row.servico_nome,'Descrição':row.descricao,'Custo':money(row.custo),
@@ -371,6 +375,11 @@ document.addEventListener('click', async event=>{
       const target=button.dataset.status;
       confirmation(`Alterar o serviço ${id} para ${target}?`,async()=>{
         await api(apiRoot('servicos')+'/'+encodeURIComponent(id)+'/status','PATCH',{status:target});notify('Status atualizado com sucesso!');await loadList();
+      });
+    } else if(action==='type-status') {
+      const ativo=button.dataset.ativo==='true', novoEstado=ativo?'Ativo':'Inativo', nome=button.dataset.nome||id;
+      confirmation(`Alterar o status do tipo "${nome}" para ${novoEstado}?`,async()=>{
+        await api(apiRoot('tipos')+'/'+encodeURIComponent(id)+'/status','PATCH',{ativo});notify('Status do tipo de serviço atualizado com sucesso!');await loadList();
       });
     } else if(action==='cancel-confirm') {$('#confirmation').close();state.confirm=null;}
     else if(action==='export') $('#export-dialog').showModal();

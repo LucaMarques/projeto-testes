@@ -82,6 +82,21 @@ def query_types(data, params):
     return rows
 
 
+def set_type_status(data, id, payload):
+    row = record(data, "tipos", id)
+    if "ativo" in payload:
+        if not isinstance(payload["ativo"], bool):
+            raise DomainError("Status inválido.")
+        row["ativo"] = payload["ativo"]
+    elif "status" in payload:
+        if payload["status"] not in ("Ativo", "Inativo"):
+            raise DomainError("Status inválido.")
+        row["ativo"] = payload["status"] == "Ativo"
+    else:
+        raise DomainError("Informe o novo status.")
+    return type_view(row)
+
+
 def remove_type(data, id):
     row = record(data, "tipos", id)
     if any(
