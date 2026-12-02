@@ -94,18 +94,6 @@ def create_app():
             store.data = before
             raise
 
-    def persist_type_change(action):
-        if not type_file:
-            return action()
-        before = deepcopy(store.data)
-        try:
-            result = action()
-            type_file.save(store.data["tipos"])
-            return result
-        except Exception:
-            store.data = before
-            raise
-
     @app.before_request
     def local_lab_only():
         if request.remote_addr not in ("127.0.0.1", "::1"):
@@ -233,7 +221,7 @@ def create_app():
         if request.method == "POST":
             require("SERVICO_ADICIONAR")
             fault("tipos.criar")
-            return persist_type_change(lambda: save_type(store.data, body())), 201
+            return persist_change(lambda: save_type(store.data, body()), "tipos", type_file), 201
         require("SERVICO_LISTAR")
         fault("tipos.listar")
         rows = query_types(store.data, request.args)
@@ -256,10 +244,10 @@ def create_app():
         if request.method == "GET":
             return type_view(row)
         if request.method == "PUT":
-            return persist_type_change(lambda: save_type(store.data, body(), id))
+            return persist_change(lambda: save_type(store.data, body(), id), "tipos", type_file)
         if request.method == "PATCH":
-            return persist_type_change(lambda: set_type_status(store.data, id, body()))
-        return persist_type_change(lambda: remove_type(store.data, id))
+            return persist_change(lambda: set_type_status(store.data, id, body()), "tipos", type_file)
+        return persist_change(lambda: remove_type(store.data, id), "tipos", type_file)
 
     @app.route("/api/v1/ordens_servico/", methods=["GET", "POST"], strict_slashes=False)
     @app.get("/api/v1/ordens_servico/paginacao")
