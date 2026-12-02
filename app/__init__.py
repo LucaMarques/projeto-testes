@@ -534,6 +534,9 @@ def validate_snapshot(data):
                 raise ValueError("usuário")
             for key in ("nome", "email", "ativo"):
                 u[key]
+        for t in data["tipos"].values():
+            for key in ("nome", "ativo", "deletado"):
+                t[key]
         for s in data["servicos"].values():
             for key in ("nome", "descricao", "status", "deletado", "created_at", "usuario_solicitante_id"):
                 s[key]

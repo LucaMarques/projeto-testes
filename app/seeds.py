@@ -23,6 +23,9 @@ PRESETS = {
     "ryan_calculo": "Ryan · última OS executada / 23 e 25 de novembro",
     "ryan_duplicidade": "Ryan · dois serviços no mesmo período",
     "ryan_feed": "Ryan · notificações, leitura e destinos",
+    "thatyane_manter": "Thatyane · UC001 / manter tipos de serviço",
+    "thatyane_consulta": "Thatyane · UC002 / 25 tipos, busca e exportação",
+    "thatyane_detalhes": "Thatyane · UC003–UC004 / detalhes, PDF e status",
 }
 
 
@@ -175,6 +178,41 @@ def seed(name):
                     created_at="2026-11-18T12:00:00+00:00", status="ativo", severidade="alerta",
                     destino_tipo="servico" if i==1 else "ordem", destino_id="S01" if i==1 else "OS02",
                     destinatarios=["G01","G02"], leituras={"G01":"2026-11-18T12:00:00+00:00"} if i==2 else {})
+    if name == "thatyane_manter":
+        data["tipos"]["T02"]["nome"] = "Manutenção Corretiva"
+        data["tipos"]["T_LIVRE"] = dict(id="T_LIVRE", nome="Tipo Livre", descricao="Sem serviços vinculados",
+                                        ativo=True, deletado=False, created_at=data["clock"])
+        services = [service("S01", "Revisão de painéis", tipo_servico_id="T01", ativos=["A01"])]
+    if name == "thatyane_consulta":
+        tipos = {}
+        for i in range(1, 13):
+            tid = "11111111-2222-4333-8444-555555555555" if i == 1 else f"TP-{i:02d}"
+            nome = "Inspeção Especializada 12" if i == 12 else f"Preventiva {chr(77 - i)} {i:02d}"
+            desc = "Cobertura Preventiva em subestações" if i == 12 else f"Rotina {chr(64 + i)} de inspeção em inversores"
+            tipos[tid] = dict(id=tid, nome=nome, descricao=desc, ativo=(i != 11), deletado=False, created_at=data["clock"])
+        for j in range(1, 14):
+            tipos[f"TC-{j:02d}"] = dict(id=f"TC-{j:02d}", nome=f"Corretiva {chr(64 + j)} {j:02d}",
+                                        descricao=f"Atendimento emergencial {20 - j:02d}", ativo=True, deletado=False, created_at=data["clock"])
+        tipos["TP-DEL"] = dict(id="TP-DEL", nome="Preventiva Excluída", descricao="Registro excluído logicamente",
+                               ativo=True, deletado=True, created_at=data["clock"])
+        data["tipos"] = tipos
+    if name == "thatyane_detalhes":
+        u1 = "22222222-3333-4444-8555-666666666666"
+        u2 = "99999999-8888-4777-8666-555555555555"
+        u3 = "33333333-4444-4555-8666-777777777777"
+        u_del = "44444444-5555-4666-8777-888888888888"
+        data["tipos"] = {
+            u1: dict(id=u1, nome="Inspeção Fotovoltaica", descricao="Análise detalhada de módulos e strings", ativo=True, deletado=False, created_at=data["clock"]),
+            u2: dict(id=u2, nome="Manutenção de Inversor", descricao="Diagnóstico de inversores centrais", ativo=True, deletado=False, created_at=data["clock"]),
+            u3: dict(id=u3, nome="Monitoramento Remoto", descricao="Acompanhamento de telemetria dos inversores", ativo=True, deletado=False, created_at=data["clock"]),
+            u_del: dict(id=u_del, nome="Tipo Excluído", descricao="Não deve ser visualizado nem exportado", ativo=True, deletado=True, created_at=data["clock"]),
+        }
+        services = [
+            service("S-REC", "Limpeza de Arranjo Solar", tipo_servico_id=u1, periodicidade=15),
+            service("S-PONT", "Calibração Pontual", tipo_servico_id=u1, periodicidade=0),
+            service("S-DEL", "Serviço Removido", tipo_servico_id=u1, periodicidade=30, deletado=True),
+            service("S-OUTRO", "Serviço de Outro Tipo", tipo_servico_id=u2, periodicidade=10),
+        ]
     data["servicos"] = {s["id"]: s for s in services}
     data["ordens"] = {o["id"]: o for o in orders}
     return deepcopy(data)
