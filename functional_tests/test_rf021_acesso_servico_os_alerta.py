@@ -94,4 +94,4 @@ def test_abrir_destino_vinculado(ui, lab, alerta, destino):
     preparar(lab, "ryan_feed")
     abrir_feed(ui)
     ui.click(f"#feed [data-alert-id='{alerta}'] a")
-    assert destino in ui.text("#detail-body")
+    assert destino == ui.text("#detail-body dd")

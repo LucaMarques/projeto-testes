@@ -115,3 +115,5 @@ def test_marcar_lido_preserva_segundo_alerta(ui, lab):
     ui.driver.refresh()
     assert "Visualizado" in ui.text(primeiro)
     assert "Não lido" in ui.text(segundo)
+    ui.click("#bell")
+    assert "Visualizado" in ui.text("#notifications [data-alert-id='A01']")

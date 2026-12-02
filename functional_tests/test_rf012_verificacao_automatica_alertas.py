@@ -79,6 +79,7 @@
 # 
 
 import pytest
+from selenium.webdriver.support.ui import WebDriverWait
 
 
 pytestmark = [pytest.mark.ryan, pytest.mark.cenario("UC001", "FP")]
@@ -87,10 +88,11 @@ pytestmark = [pytest.mark.ryan, pytest.mark.cenario("UC001", "FP")]
 def test_dois_disparos_automaticos(lab):
     lab.reset("ryan_rotina")
     lab.call("/config", "POST", {"interval_seconds": 1})
-    from selenium.webdriver.support.ui import WebDriverWait
-    registros = WebDriverWait(lab, 8).until(
-        lambda _: (execucoes if len(execucoes := lab.state()["execucoes"]) >= 2 else False)
-    )
+    def dois_disparos(_):
+        registros = lab.state()["execucoes"]
+        return registros if len(registros) >= 2 else False
+
+    registros = WebDriverWait(lab, 8).until(dois_disparos)
     assert all(e["origem"] == "automática" and e["status"] == "concluída" for e in registros)
     assert registros[0]["criados"] > 0
     assert registros[1]["criados"] == 0

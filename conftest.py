@@ -63,6 +63,8 @@ def browser(request, download_dir):
     os.environ.setdefault("SE_AVOID_STATS", "true")
     edge = request.config.getoption("--browser") == "edge"
     options = webdriver.EdgeOptions() if edge else webdriver.ChromeOptions()
+    if not edge and os.environ.get("BVAPP_CHROME_BINARY"):
+        options.binary_location = os.environ["BVAPP_CHROME_BINARY"]
     if request.config.getoption("--headless"):
         options.add_argument("--headless=new")
     options.add_argument("--window-size=1600,1100")
