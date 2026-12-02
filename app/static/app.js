@@ -362,7 +362,16 @@ document.addEventListener('click', async event=>{
     else if(action==='export') $('#export-dialog').showModal();
     else if(action==='close-export') $('#export-dialog').close();
     else if(action==='export-individual') await download(apiRoot(state.detail.module)+'/'+encodeURIComponent(state.detail.id)+'/export');
-    else if(action==='read-alert') {await api('/api/v1/alertas/'+encodeURIComponent(id)+'/leitura','PATCH',{});await refreshAlerts(true);notify('Alerta marcado como visualizado.');}
+    else if(action==='read-alert') {
+      try {
+        await api('/api/v1/alertas/'+encodeURIComponent(id)+'/leitura','PATCH',{});
+      } catch(error) {
+        notify(`Não foi possível marcar o alerta como visualizado. ${error.message}`,true);
+        return;
+      }
+      await refreshAlerts(true);
+      notify('Alerta marcado como visualizado.');
+    }
     else if(action==='run-job') {await api('/api/lab/run','POST',{});await renderLab();notify('Verificação registrada. Consulte o resultado nas evidências.');}
     else if(action==='refresh-evidence') {const info=await api('/api/lab');$('#evidence').innerHTML=evidenceMarkup(info.state);$('#fault-summary').textContent=JSON.stringify(info.state.faults,null,2);}
     else if(action==='load-state') {const info=await api('/api/lab');$('#state-json').value=JSON.stringify(info.state,null,2);}
