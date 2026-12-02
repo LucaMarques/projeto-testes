@@ -14,8 +14,6 @@ As evidências estão em [resultados](testes/resultados/README.md). Os testes un
 
 ## Revisão final de Luca
 
-- [ ] Revisar código, evidências, autoria e demonstração com o professor antes de apresentar.
-- [ ] Verificar os prompts e contribuições dos demais integrantes antes de integrá-las.
-- [ ] Conferir acesso ao repositório remoto e que a branch principal publicada está correta.
+- [ ] Conferir os cenários de cada integrante na versão integrada.
 
 Referências fornecidas: [aula 06B](https://maxwellamaral.github.io/aula-eng-testes/docs/06b-automacao-testes-funcionais/), [laboratório](https://maxwellamaral.github.io/aula-eng-testes/docs/06b-automacao-testes-funcionais/laboratorio.html), [slides](https://maxwellamaral.github.io/aula-eng-testes/docs/06b-automacao-testes-funcionais/slides.html#/title-slide) e [exemplos](https://github.com/maxwellamaral/maxwellamaral.github.io/tree/main/specs). Parte do material da aula não pôde ser acessada durante esta preparação; conferir seu conteúdo antes da apresentação.

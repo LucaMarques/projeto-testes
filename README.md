@@ -1,6 +1,6 @@
 # Projeto de testes
 
-Os testes de Luca ficam em [luca/testes](luca/testes/), os de Mariana em [mariana/testes](mariana/testes/) e os de Thatyane em [thatyane/testes](thatyane/testes/) e os de Ryan em [ryan/testes](ryan/testes/).
+Testes por integrante: [Luca](luca/testes/), [Mariana](mariana/testes/), [Ryan](ryan/testes/) e [Thatyane](thatyane/testes/).
 
 ## Aplicação para a atividade
 
@@ -22,6 +22,13 @@ A aplicação inclui serviços, ordens de serviço, contas/ativos de apoio, expo
 
 Consulte o [guia do ambiente](docs/ambiente.md) para a correspondência entre cenários e massas, as rotas, os recursos de preparação e as decisões provisórias dos requisitos ainda pendentes.
 
+Para executar a suíte completa, instale as dependências de teste e rode:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-test.txt
+.\.venv\Scripts\python.exe -m pytest --headless
+```
+
 ## Responsabilidade de Luca
 
 Os testes dos casos **UC001 a UC006** são de **Luca Lopes Marques**, no módulo de Gestão de Serviços. Eles cobrem os requisitos originais **RF001 a RF009**.
@@ -37,7 +44,7 @@ Os testes dos casos **UC001 a UC006** são de **Luca Lopes Marques**, no módulo
 
 Os nomes seguem `test_rfxxx_operacao.py`, com numeração sequencial de **001 a 025**: Luca **001–004**, Mariana **005–011**, Ryan **012–021** e Thatyane **022–025**. O número no nome organiza o arquivo; os requisitos originais permanecem nos cenários e nas tabelas de cobertura.
 
-Os quatro arquivos de Luca contêm testes executáveis e preservam os cenários originais como comentários. O pacote inclui [__init__.py](functional_tests/__init__.py).
+Os quatro arquivos de Luca contêm testes executáveis e preservam os cenários originais como comentários.
 
 ### Executar os testes de Luca
 
@@ -52,7 +59,7 @@ O comando **abre o Chrome visível**, inicia uma instância isolada da aplicaç�
 
 Consulte [execução e cobertura Selenium](docs/selenium-luca.md) para executar um caso, usar Edge, conferir downloads e interpretar evidências de falhas.
 
-O [plano TDD](luca/PLANO_TDD.md) identifica o histórico anterior, as etapas e os resultados da nova persistência. Os [prompts para os integrantes](colaboradores/ORIENTACOES.md) preservam a responsabilidade de cada pessoa pelo próprio módulo.
+O [plano TDD](luca/PLANO_TDD.md) identifica o histórico anterior, as etapas e os resultados da nova persistência.
 
 ## Documentação de Luca
 
