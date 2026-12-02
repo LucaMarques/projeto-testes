@@ -1,10 +1,10 @@
 # Projeto de testes
 
-Os testes de Luca ficam em [luca/testes](luca/testes/), os de Mariana em [mariana/testes](mariana/testes/); os testes de Ryan ficam em [ryan/testes](ryan/testes/). Os cenários de Thatyane ficam em [functional_tests](functional_tests/).
+Os testes de Luca ficam em [luca/testes](luca/testes/), os de Mariana em [mariana/testes](mariana/testes/) e os de Thatyane em [thatyane/testes](thatyane/testes/) e os de Ryan em [ryan/testes](ryan/testes/).
 
 ## Aplicação para a atividade
 
-O projeto inclui uma versão didática integrada do BVapp, com **Flask e dados fictícios**. A mesma aplicação apresenta Serviços, Ordens de Serviço e Alertas. Ao iniciar por `run.py`, serviços e ordens são persistidos em arquivos JSON; os demais dados permanecem em memória. Não precisa de Docker nem banco de dados. Os testes de Luca, Mariana e Ryan usam pytest e Selenium. Os cenários de Thatyane estão em `functional_tests/`.
+O projeto inclui uma versão didática integrada do BVapp, com **Flask e dados fictícios**. A mesma aplicação apresenta Serviços, Tipos de Serviço, Ordens de Serviço e Alertas. Ao iniciar por `run.py`, serviços, ordens e tipos de serviço são persistidos em arquivos JSON; os demais dados permanecem em memória. Não precisa de Docker nem banco de dados. Os testes de Luca, Mariana, Ryan e Thatyane estão automatizados com Selenium e pytest.
 
 ```powershell
 python -m venv .venv
@@ -12,7 +12,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe run.py
 ```
 
-Abra <http://127.0.0.1:5000> e escolha uma identidade fictícia. Em **Preparar ambiente**, restaure a massa do cenário, ajuste o relógio e as permissões ou prepare falhas controladas. Os arquivos `dados/servicos.json` e `dados/ordens.json` mantêm serviços e ordens entre reinícios; os demais dados voltam à massa inicial. Preparar outra massa altera os dados em memória, e uma operação posterior de escrita salva a massa corrente do respectivo módulo no arquivo. Use esse laboratório apenas com dados descartáveis.
+Abra <http://127.0.0.1:5000> e escolha uma identidade fictícia. Em **Preparar ambiente**, restaure a massa do cenário, ajuste o relógio e as permissões ou prepare falhas controladas. Os arquivos `dados/servicos.json`, `dados/ordens.json` e `dados/tipos_servico.json` mantêm serviços, ordens e tipos entre reinícios; os demais dados voltam à massa inicial. Preparar outra massa altera os dados em memória, e uma operação posterior de escrita salva a massa corrente do respectivo módulo no arquivo. Use esse laboratório apenas com dados descartáveis.
 
 As regras de manutenção de serviços ficam em [luca_services.py](app/luca_services.py) e a persistência em [luca_storage.py](app/luca_storage.py). As regras de manutenção de ordens usadas pela aplicação integrada ficam em [mariana_orders.py](app/mariana_orders.py) e a persistência reutiliza [storage.py](mariana/projeto_os/storage.py), da aplicação independente de Mariana. As rotas, a interface, os dados de apoio e parte das regras continuam compartilhados em [app/](app/); essa organização identifica responsabilidades e não atribui automaticamente toda a autoria de um arquivo a uma pessoa.
 
@@ -118,14 +118,21 @@ originais **RF03001 a RF03009** permanecem registrados na documentação do mód
 
 | Identificador local | Caso original | Arquivo de teste |
 | --- | --- | --- |
-| RF022 | UC001 | [Manter Tipo de Serviço](functional_tests/test_rf022_manter_tipo_servico.py) |
-| RF023 | UC002 | [Consultar, pesquisar e exportar Tipos de Serviço](functional_tests/test_rf023_consultar_pesquisar_exportar_tipos_servico.py) |
-| RF024 | UC003 | [Visualizar e exportar Tipo de Serviço](functional_tests/test_rf024_visualizar_exportar_tipo_servico.py) |
-| RF025 | UC004 | [Alterar status de Tipo de Serviço](functional_tests/test_rf025_alterar_status_tipo_servico.py) |
+| RF022 | UC001 | [Manter Tipo de Serviço](thatyane/testes/test_rf022_manter_tipo_servico.py) |
+| RF023 | UC002 | [Consultar, pesquisar e exportar Tipos de Serviço](thatyane/testes/test_rf023_consultar_pesquisar_exportar_tipos_servico.py) |
+| RF024 | UC003 | [Visualizar e exportar Tipo de Serviço](thatyane/testes/test_rf024_visualizar_exportar_tipo_servico.py) |
+| RF025 | UC004 | [Alterar status de Tipo de Serviço](thatyane/testes/test_rf025_alterar_status_tipo_servico.py) |
+
+### Executar os testes de Thatyane
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -m thatyane -v
+```
 
 ## Documentação de Thatyane
 
 - [Apresentação e responsabilidade](thatyane/README.md)
+- [Plano TDD](thatyane/PLANO_TDD.md)
 - [Cenários funcionais](thatyane/cenarios.md)
 - [Requisitos funcionais](thatyane/requisitos/requisitos-funcionais.md)
 - [Rastreabilidade](thatyane/docs/rastreabilidade.md)

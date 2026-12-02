@@ -4,13 +4,14 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date = value => value ? value.slice(0,10).split('-').reverse().join('/') : 'Não informado';
 const money = value => Number(value).toLocaleString('pt-BR', {style:'currency',currency:'BRL'});
-const apiRoot = module => '/api/v1/' + (module === 'servicos' ? 'servicos' : 'ordens_servico');
+const apiRoot = module => '/api/v1/' + (module === 'servicos' ? 'servicos' : module === 'tipos' ? 'tipos_servico' : 'ordens_servico');
 const state = {session:null, options:null, module:'servicos', params:new URLSearchParams(), detail:null, confirm:null,
   alerts:[], alertSignature:'', lab:null, renderVersion:0, listVersion:0, alertBusy:false};
 const statusRoutes = {'abertas':'Aberta','em-andamento':'Em andamento','concluidas':'Concluída','atrasadas':'Atrasada'};
 const statusNames = {'Aberta':'Abertas','Em andamento':'Em andamento','Concluída':'Concluídas','Atrasada':'Atrasadas'};
 const faultOperations = ['servicos.listar','servicos.criar','servicos.editar','servicos.status','servicos.excluir','servicos.detalhe',
-  'servicos.ativos','servicos.ordens','servicos.exportar','servicos.exportar_individual','ordens.listar','ordens.criar',
+  'servicos.ativos','servicos.ordens','servicos.exportar','servicos.exportar_individual','tipos.listar','tipos.criar','tipos.editar',
+  'tipos.status','tipos.excluir','tipos.detalhe','tipos.exportar','tipos.exportar_individual','ordens.listar','ordens.criar',
   'ordens.editar','ordens.status','ordens.excluir','ordens.detalhe','ordens.ativos','ordens.conta','ordens.indicadores',
   'ordens.exportar','ordens.exportar_individual','alertas.listar','alertas.leitura','rotina','envio'];
 
@@ -73,7 +74,7 @@ async function render() {
     await refreshAlerts(true);
     return;
   }
-  state.module=path.startsWith('/ordens-servico')?'ordens':'servicos';
+  state.module=path.startsWith('/ordens-servico')?'ordens':path.startsWith('/tipos-servico')?'tipos':'servicos';
   try { state.options=await api('/api/options'); } catch(error) { $('#main').innerHTML=`<p class="error">${esc(error.message)}</p>`; return; }
   if(version!==state.renderVersion) return;
   renderListShell();
@@ -94,13 +95,14 @@ function listParams() {
   return params;
 }
 function renderListShell() {
-  const services=state.module==='servicos';
+  const services=state.module==='servicos', types=state.module==='tipos';
   const forced=statusRoutes[location.pathname.split('/')[2]];
-  const title=services?'Serviços':forced?`Ordens de Serviço · ${statusNames[forced]}`:'Ordens de Serviço';
+  const title=services?'Serviços':types?'Tipos de Serviço':forced?`Ordens de Serviço · ${statusNames[forced]}`:'Ordens de Serviço';
+  const subtitle=services?'Cadastre e acompanhe os serviços de manutenção.':types?'Gerencie as categorias utilizadas nos serviços de manutenção.':'Organize a execução e acompanhe cada ordem de serviço.';
   const values=state.params;
   const options=state.options;
   const filterSelect=(name,label,items)=>select(name,label,items,values.get(name),'Todos');
-  const filters=services?
+  const filters=types?'':services?
     filterSelect('tipo_servico_id','Tipo de serviço',options.tipos.filter(t=>!t.deletado).map(t=>[t.id,t.nome]))+
     filterSelect('status','Status',['Ativo','Inativo'])+
     filterSelect('ativo_id','Ativo',options.ativos.filter(a=>!a.deletado).map(a=>[a.id,a.nome]))+
@@ -109,10 +111,11 @@ function renderListShell() {
     filterSelect('servico_id','Serviço',options.servicos.map(s=>[s.id,s.nome]))+
     filterSelect('prestador_id','Prestador',options.prestadores.filter(p=>!p.deletado).map(p=>[p.id,p.nome]))+
     filterSelect('ativo_id','Ativo',options.ativos.filter(a=>!a.deletado).map(a=>[a.id,a.nome]));
-  const dates=services?[['data_inicio','Início'],['data_ultima_realizacao','Última realização']]:[['data_abertura','Abertura'],['data_prevista','Previsão']];
-  $('#main').innerHTML=`<div class="page-heading"><div><h1>${title}</h1><p class="subtitle">${services?'Cadastre e acompanhe os serviços de manutenção.':'Organize a execução e acompanhe cada ordem de serviço.'}</p></div><button class="primary" data-action="create" data-testid="adicionar">+ Adicionar</button></div>
-    ${!services?'<section id="stats" class="stats" aria-label="Gestão rápida"><p class="loading">Carregando indicadores…</p></section>':''}
-    <section class="card table-card"><form id="search-form" class="querybar"><label for="busca" class="hidden">Pesquisar</label><input id="busca" name="busca" placeholder="${services?'Buscar por nome':'Buscar pelo ID da OS'}" value="${esc(values.get('busca'))}"><button type="submit">Pesquisar</button><button type="button" data-action="clear-search">Limpar pesquisa</button><span class="spacer"></span><button type="button" data-action="toggle-filters">Filtrar</button><button type="button" data-action="reload">Atualizar</button><button type="button" data-action="export">Exportar</button></form>
+  const dates=types?[]:services?[['data_inicio','Início'],['data_ultima_realizacao','Última realização']]:[['data_abertura','Abertura'],['data_prevista','Previsão']];
+  const placeholder=services?'Buscar por nome':types?'Buscar por nome ou descrição':'Buscar pelo ID da OS';
+  $('#main').innerHTML=`<div class="page-heading"><div><h1>${title}</h1><p class="subtitle">${subtitle}</p></div><button class="primary" data-action="create" data-testid="adicionar">+ Adicionar</button></div>
+    ${state.module==='ordens'?'<section id="stats" class="stats" aria-label="Gestão rápida"><p class="loading">Carregando indicadores…</p></section>':''}
+    <section class="card table-card"><form id="search-form" class="querybar"><label for="busca" class="hidden">Pesquisar</label><input id="busca" name="busca" placeholder="${placeholder}" value="${esc(values.get('busca'))}"><button type="submit">Pesquisar</button><button type="button" data-action="clear-search">Limpar pesquisa</button><span class="spacer"></span>${types?'':'<button type="button" data-action="toggle-filters">Filtrar</button>'}<button type="button" data-action="reload">Atualizar</button><button type="button" data-action="export">Exportar</button></form>
     <form id="filter-form" class="filter-grid" hidden>${filters}${dates.map(([key,label])=>field(key+'_inicio',label+' · de',values.get(key+'_inicio'),'date')+field(key+'_fim',label+' · até',values.get(key+'_fim'),'date')).join('')}<div class="actions"><button class="primary" type="submit">Aplicar filtros</button><button type="button" data-action="clear-filters">Limpar</button></div></form>
     <div id="list-content" aria-live="polite"></div></section>`;
   if(forced) { $('#status').value=forced; $('#status').disabled=true; }
@@ -130,17 +133,22 @@ async function loadList() {
   }
 }
 function renderRows(result,module,container) {
-  const services=module==='servicos', params=listParams();
-  const sort=params.get('order_by')||(services?'nome':'id'), direction=params.get('order_dir')||'asc';
+  const services=module==='servicos', types=module==='tipos', params=listParams();
+  const sort=params.get('order_by')||(services||types?'nome':'id'), direction=params.get('order_dir')||'asc';
   const header=(label,key)=>`<th ${key===sort?`aria-sort="${direction==='asc'?'ascending':'descending'}"`:''}>${key?`<button data-action="sort" data-key="${key}">${label} ${key===sort?(direction==='asc'?'↑':'↓'):'↕'}</button>`:label}</th>`;
-  const columns=services?[['Nome','nome'],['Tipo de serviço','tipo_servico'],['Periodicidade','periodicidade'],['Ativos',null],['Status','status'],['Data de início','data_inicio']]:[['ID','id'],['Serviço',null],['Prestador',null],['Custo',null],['Prevista','data_prevista'],['Status',null]];
+  const columns=types?[['Nome','nome'],['Descrição','descricao'],['Status',null]]:services?[['Nome','nome'],['Tipo de serviço','tipo_servico'],['Periodicidade','periodicidade'],['Ativos',null],['Status','status'],['Data de início','data_inicio']]:[['ID','id'],['Serviço',null],['Prestador',null],['Custo',null],['Prevista','data_prevista'],['Status',null]];
   const rows=result.items.map(row=>{
-    const cells=services?`<td><strong>${esc(row.nome)}</strong><br><small>${esc(row.id)}</small></td><td>${esc(row.tipo_servico)}</td><td>${row.periodicidade} dias</td><td>${esc(row.ativos_detalhes.map(a=>a.nome).join(', ')||'—')}</td><td>${badge(row.status)}</td><td>${date(row.data_inicio)}</td>`:
+    const cells=types?`<td><strong>${esc(row.nome)}</strong></td><td>${esc(row.descricao)}</td><td>${badge(row.status)}</td>`:
+      services?`<td><strong>${esc(row.nome)}</strong><br><small>${esc(row.id)}</small></td><td>${esc(row.tipo_servico)}</td><td>${row.periodicidade} dias</td><td>${esc(row.ativos_detalhes.map(a=>a.nome).join(', ')||'—')}</td><td>${badge(row.status)}</td><td>${date(row.data_inicio)}</td>`:
       `<td><strong>${esc(row.id)}</strong></td><td>${esc(row.servico_nome)}</td><td>${esc(row.prestador.nome)}</td><td>${money(row.custo)}</td><td>${date(row.data_prevista)}</td><td><select class="status-control" aria-label="Status de ${esc(row.id)}" data-status-id="${esc(row.id)}" data-current="${esc(row.status)}">${Object.keys(state.options.transitions).map(s=>`<option ${s===row.status?'selected':''}>${esc(s)}</option>`).join('')}</select></td>`;
-    return `<tr data-record-id="${esc(row.id)}" data-testid="linha-${esc(row.id)}">${cells}<td><div class="row-actions"><button data-action="detail" data-id="${esc(row.id)}">Visualizar</button><button data-action="edit" data-id="${esc(row.id)}">Editar</button>${services?`<button data-action="service-status" data-id="${esc(row.id)}" data-status="${row.status==='Ativo'?'Inativo':'Ativo'}">${row.status==='Ativo'?'Inativar':'Ativar'}</button>`:''}<button class="danger" data-action="delete" data-id="${esc(row.id)}">Remover</button></div></td></tr>`;
+    const statusBtn=services?`<button data-action="service-status" data-id="${esc(row.id)}" data-status="${row.status==='Ativo'?'Inativo':'Ativo'}">${row.status==='Ativo'?'Inativar':'Ativar'}</button>`:
+      types?`<button data-action="type-status" data-id="${esc(row.id)}" data-nome="${esc(row.nome)}" data-ativo="${!row.ativo}">${row.ativo?'Inativar':'Ativar'}</button>`:'';
+    return `<tr data-record-id="${esc(row.id)}" data-testid="linha-${esc(row.id)}">${cells}<td><div class="row-actions"><button data-action="detail" data-id="${esc(row.id)}">Visualizar</button><button data-action="edit" data-id="${esc(row.id)}">Editar</button>${statusBtn}<button class="danger" data-action="delete" data-id="${esc(row.id)}">Remover</button></div></td></tr>`;
   }).join('');
   const pages=Math.max(1,Math.ceil(result.total/result.page_size));
-  container.innerHTML=`<table data-testid="tabela-registros"><thead><tr>${columns.map(([label,key])=>header(label,key)).join('')}<th>Ações</th></tr></thead><tbody>${rows}</tbody></table>${rows?'':`<p class="empty">${services?'Nenhum serviço encontrado.':'Nenhuma Ordem de Serviço encontrada.'}</p>`}<div class="pagination"><span data-testid="total-registros">${result.total} registros</span><label for="page-size">Por página</label><select id="page-size">${[2,10,20,50,100].map(n=>`<option ${n===result.page_size?'selected':''}>${n}</option>`).join('')}</select><button data-action="page" data-page="${result.page-1}" ${result.page<=1?'disabled':''}>Anterior</button><span>Página ${result.page} de ${pages}</span><button data-action="page" data-page="${result.page+1}" ${result.page>=pages?'disabled':''}>Próxima</button></div>`;
+  const emptyText=types?'Nenhum tipo de serviço encontrado.':services?'Nenhum serviço encontrado.':'Nenhuma Ordem de Serviço encontrada.';
+  const pageSizes=types?[10,20,30,40]:[2,10,20,50,100];
+  container.innerHTML=`<table data-testid="tabela-registros"><thead><tr>${columns.map(([label,key])=>header(label,key)).join('')}<th>Ações</th></tr></thead><tbody>${rows}</tbody></table>${rows?'':`<p class="empty">${emptyText}</p>`}<div class="pagination"><span data-testid="total-registros">${result.total} registros</span><label for="page-size">Por página</label><select id="page-size">${pageSizes.map(n=>`<option ${n===result.page_size?'selected':''}>${n}</option>`).join('')}</select><button data-action="page" data-page="${result.page-1}" ${result.page<=1?'disabled':''}>Anterior</button><span>Página ${result.page} de ${pages}</span><button data-action="page" data-page="${result.page+1}" ${result.page>=pages?'disabled':''}>Próxima</button></div>`;
 }
 async function loadStats() {
   const box=$('#stats'); if(!box) return;
@@ -151,12 +159,14 @@ async function loadStats() {
   } catch(error) { if(box.isConnected) box.innerHTML=`<p class="error" role="alert">Não foi possível carregar os indicadores. ${esc(error.message)}</p>`; }
 }
 async function openEditor(id=null) {
-  const module=state.module, services=module==='servicos';
+  const module=state.module, services=module==='servicos', types=module==='tipos';
   state.options=await api('/api/options');
   const row=id?await api(apiRoot(module)+'/'+encodeURIComponent(id)):{};
   const o=state.options;
   let fields;
-  if(services) {
+  if(types) {
+    fields=field('nome','Nome*',row.nome)+field('descricao','Descrição*',row.descricao);
+  } else if(services) {
     fields=field('nome','Nome',row.nome)+field('descricao','Descrição',row.descricao)+
       select('tipo_servico_id','Tipo de serviço',o.tipos.filter(t=>(t.ativo&&!t.deletado)||t.id===row.tipo_servico_id).map(t=>[t.id,t.nome]),row.tipo_servico_id)+
       (id?select('status','Status',['Ativo','Inativo'],row.status,null):'')+
@@ -172,7 +182,8 @@ async function openEditor(id=null) {
       field('custo','Custo (R$)',row.custo,'number','step="0.01"')+field('data_abertura','Data de abertura',row.data_abertura,'date')+
       field('data_prevista','Data prevista de conclusão',row.data_prevista,'date')+field('data_conclusao','Data de conclusão',row.data_conclusao,'date');
   }
-  $('#editor-content').innerHTML=`<form id="record-form" novalidate data-id="${esc(id||'')}" data-module="${module}" data-status="${esc(row.status||'')}"><h2>${id?'Editar':'Adicionar'} ${services?'serviço':'Ordem de Serviço'}</h2><div class="grid">${fields}</div><p class="inline-error" role="alert"></p><footer><button type="button" data-action="close-editor">Cancelar</button><button type="submit" class="primary" data-testid="salvar">Salvar</button></footer></form>`;
+  const entityLabel=services?'serviço':types?'Tipo de Serviço':'Ordem de Serviço';
+  $('#editor-content').innerHTML=`<form id="record-form" novalidate data-id="${esc(id||'')}" data-module="${module}" data-status="${esc(row.status||'')}"><h2>${id?'Editar':'Adicionar'} ${entityLabel}</h2><div class="grid">${fields}</div><p class="inline-error" role="alert"></p><footer><button type="button" data-action="close-editor">Cancelar</button><button type="submit" class="primary" data-testid="salvar">Salvar</button></footer></form>`;
   $('#editor').showModal();
   if(services) $('#tipo_servico_id', $('#editor')).dataset.original=row.tipo_servico_id||'';
   // Avoid duplicate IDs with the list's filter fields; names remain the API field names.
@@ -183,7 +194,7 @@ async function openEditor(id=null) {
 }
 async function saveForm(form, statusConfirmed=false) {
   const raw=new FormData(form), payload=Object.fromEntries(raw), module=form.dataset.module, id=form.dataset.id;
-  const services=module==='servicos';
+  const services=module==='servicos', types=module==='tipos';
   if(services&&id&&payload.status!==form.dataset.status&&!statusConfirmed) {
     confirmation(`Salvar alterações e mudar o serviço ${id} para ${payload.status}?`,()=>saveForm(form,true));
     return;
@@ -200,8 +211,9 @@ async function saveForm(form, statusConfirmed=false) {
   try {
     await api(apiRoot(module)+'/'+encodeURIComponent(id),id?'PUT':'POST',payload);
     $('#editor').close();
-    notify(services?'Serviço salvo com sucesso!':id?'Ordem de Serviço atualizada com sucesso!':'Ordem de Serviço cadastrada com sucesso!');
-    await loadList(); if(!services) await loadStats();
+    const msg=services?'Serviço salvo com sucesso!':types?(id?'Tipo de serviço atualizado com sucesso!':'Tipo de serviço criado com sucesso!'):(id?'Ordem de Serviço atualizada com sucesso!':'Ordem de Serviço cadastrada com sucesso!');
+    notify(msg);
+    await loadList(); if(module==='ordens') await loadStats();
   } catch(error) { $('.inline-error',form).textContent=error.message; }
   finally { button.disabled=false; }
 }
@@ -212,7 +224,10 @@ function confirmation(text, callback) {
 async function openDetail(module,id,fromService=false) {
   state.detail={module,id,fromService,tab:'details',version:0};
   const root=$('#detail-content');
-  root.innerHTML=`<button class="close" data-action="close-detail">Fechar</button><h2>${module==='servicos'?'Serviço':'Ordem de Serviço'} · ${esc(id)}</h2><div class="tabs"><button class="active" data-action="tab" data-tab="details">Detalhes</button><button data-action="tab" data-tab="assets">Ativos associados</button>${fromService?'':`<button data-action="tab" data-tab="${module==='servicos'?'orders':'account'}">${module==='servicos'?'Histórico de Ordens de Serviço':'Conta associada'}</button>`}</div><div id="detail-body"></div>${fromService?'':'<footer><button class="primary" data-action="export-individual">Exportar PDF</button></footer>'}`;
+  const types=module==='tipos';
+  const title=types?'Tipo de Serviço':`${module==='servicos'?'Serviço':'Ordem de Serviço'} · ${esc(id)}`;
+  const tabs=types?'':`<div class="tabs"><button class="active" data-action="tab" data-tab="details">Detalhes</button><button data-action="tab" data-tab="assets">Ativos associados</button>${fromService?'':`<button data-action="tab" data-tab="${module==='servicos'?'orders':'account'}">${module==='servicos'?'Histórico de Ordens de Serviço':'Conta associada'}</button>`}</div>`;
+  root.innerHTML=`<button class="close" data-action="close-detail">Fechar</button><h2>${title}</h2>${tabs}<div id="detail-body"></div>${fromService?'':'<footer><button class="primary" data-action="export-individual">Exportar PDF</button></footer>'}`;
   if(!$('#details').open) $('#details').showModal();
   await detailTab('details');
 }
@@ -227,7 +242,8 @@ async function detailTab(tab) {
     const row=await api(base+suffix);
     if(current!==state.detail||version!==current.version) return;
     if(tab==='details') {
-      box.innerHTML=current.module==='servicos'?dl({'Identificador':row.id,'Nome':row.nome,'Tipo':row.tipo_servico,'Descrição':row.descricao,
+      box.innerHTML=current.module==='tipos'?dl({'Nome':row.nome,'Descrição':row.descricao}):
+        current.module==='servicos'?dl({'Identificador':row.id,'Nome':row.nome,'Tipo':row.tipo_servico,'Descrição':row.descricao,
         'Periodicidade':row.periodicidade+' dias','Status':row.status,'Data de início':date(row.data_inicio),'Última realização':date(row.data_ultima_realizacao),
         'Próxima execução':row.proxima_execucao?date(row.proxima_execucao):'Não se aplica','Criação (UTC)':row.created_at}):
         dl({'Identificador':row.id,'Status':row.status,'Serviço':row.servico_nome,'Descrição':row.descricao,'Custo':money(row.custo),
@@ -359,15 +375,22 @@ document.addEventListener('click', async event=>{
       state.params.set('page','1');urlParams();await loadList();
     } else if(action==='delete') {
       const module=state.module;
-      confirmation(`Remover ${module==='servicos'?'serviço':'Ordem de Serviço'} ${id}?`,async()=>{
+      const label=module==='servicos'?'serviço':module==='tipos'?'tipo de serviço':'Ordem de Serviço';
+      const successMsg=module==='servicos'?'Serviço removido com sucesso!':module==='tipos'?'Tipo de serviço removido com sucesso!':'Ordem de Serviço removida com sucesso!';
+      confirmation(`Remover ${label} ${id}?`,async()=>{
         await api(apiRoot(module)+'/'+encodeURIComponent(id),'DELETE',{});
-        notify(module==='servicos'?'Serviço removido com sucesso!':'Ordem de Serviço removida com sucesso!');
+        notify(successMsg);
         await loadList();if(module==='ordens')await loadStats();
       });
     } else if(action==='service-status') {
       const target=button.dataset.status;
       confirmation(`Alterar o serviço ${id} para ${target}?`,async()=>{
         await api(apiRoot('servicos')+'/'+encodeURIComponent(id)+'/status','PATCH',{status:target});notify('Status atualizado com sucesso!');await loadList();
+      });
+    } else if(action==='type-status') {
+      const ativo=button.dataset.ativo==='true', novoEstado=ativo?'Ativo':'Inativo', nome=button.dataset.nome||id;
+      confirmation(`Alterar o status do tipo "${nome}" para ${novoEstado}?`,async()=>{
+        await api(apiRoot('tipos')+'/'+encodeURIComponent(id)+'/status','PATCH',{ativo});notify('Status do tipo de serviço atualizado com sucesso!');await loadList();
       });
     } else if(action==='cancel-confirm') {$('#confirmation').close();state.confirm=null;}
     else if(action==='export') $('#export-dialog').showModal();
@@ -399,7 +422,7 @@ document.addEventListener('submit',async event=>{
   try {
     if(form.id==='login-form') {await api('/api/session','POST',values);state.alertSignature='';await navigate('/servicos');}
     else if(form.id==='record-form') await saveForm(form);
-    else if(form.id==='search-form') {state.params.set('busca',values.busca.trim());state.params.set('page','1');urlParams();await loadList();}
+    else if(form.id==='search-form') {const term=values.busca.trim(); if(term) state.params.set('busca',term); else state.params.delete('busca'); state.params.set('page','1');urlParams();await loadList();}
     else if(form.id==='filter-form') {
       for(const [key,value] of Object.entries(values)) {if(value)state.params.set(key,value);else state.params.delete(key);}
       state.params.set('page','1');urlParams();await loadList();

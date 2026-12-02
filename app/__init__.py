@@ -19,6 +19,8 @@ from .luca_services import save_service
 from .luca_storage import ServiceFile
 from .mariana_orders import TRANSITIONS, save_order
 from mariana.projeto_os.storage import OrderFile
+from .thatyane_storage import ServiceTypeFile
+from .thatyane_tipos import query_types, remove_type, save_type, set_type_status, type_fields, type_view
 
 
 def create_app():
@@ -36,6 +38,12 @@ def create_app():
     order_file = OrderFile(order_path) if order_path else None
     if order_file and order_file.path.exists():
         store.data["ordens"] = order_file.load()
+    types_storage_path = os.environ.get("BVAPP_TIPOS_JSON")
+    type_file = ServiceTypeFile(types_storage_path) if types_storage_path else None
+    if type_file:
+        saved_types = type_file.load()
+        if saved_types is not None:
+            store.data["tipos"] = saved_types
     app.extensions["lab_store"] = store
     atexit.register(store.stop.set)
 
@@ -115,6 +123,7 @@ def create_app():
     @app.get("/")
     @app.get("/login")
     @app.get("/servicos")
+    @app.get("/tipos-servico")
     @app.get("/ordens-servico")
     @app.get("/ordens-servico/<status>")
     @app.get("/area-cooperado/feed-alertas")
@@ -206,6 +215,41 @@ def create_app():
         rows = [order_view(store.data, o) for o in store.data["ordens"].values() if o["servico_id"] == id and not o["deletado"]]
         return jsonify(sorted(rows, key=lambda o: o["data_prevista"], reverse=True))
 
+    @app.route("/api/v1/tipos_servico/", methods=["GET", "POST"], strict_slashes=False)
+    @app.get("/api/v1/tipos_servico/paginacao")
+    @endpoint
+    def service_types():
+        if request.method == "POST":
+            require("SERVICO_ADICIONAR")
+            fault("tipos.criar")
+            return persist_change(lambda: save_type(store.data, body()), "tipos", type_file), 201
+        require("SERVICO_LISTAR")
+        fault("tipos.listar")
+        rows = query_types(store.data, request.args)
+        if not request.path.endswith("paginacao"):
+            return jsonify(rows)
+        page = integer(request.args.get("page", 1), "Página", 1)
+        size = integer(request.args.get("page_size", 10), "Itens por página", 1)
+        if size > 200:
+            raise DomainError("Use até 200 itens por página.")
+        return {"items": rows[(page-1)*size:page*size], "total": len(rows), "page": page, "page_size": size}
+
+    @app.route("/api/v1/tipos_servico/<id>", methods=["GET", "PUT", "DELETE"])
+    @app.route("/api/v1/tipos_servico/<id>/status", methods=["PATCH"])
+    @endpoint
+    def service_type_item(id):
+        permission = {"GET": "VISUALIZAR", "PUT": "EDITAR", "PATCH": "EDITAR", "DELETE": "EXCLUIR"}[request.method]
+        require("SERVICO_" + permission)
+        fault("tipos." + {"GET": "detalhe", "PUT": "editar", "PATCH": "status", "DELETE": "excluir"}[request.method])
+        row = record(store.data, "tipos", id)
+        if request.method == "GET":
+            return type_view(row)
+        if request.method == "PUT":
+            return persist_change(lambda: save_type(store.data, body(), id), "tipos", type_file)
+        if request.method == "PATCH":
+            return persist_change(lambda: set_type_status(store.data, id, body()), "tipos", type_file)
+        return persist_change(lambda: remove_type(store.data, id), "tipos", type_file)
+
     @app.route("/api/v1/ordens_servico/", methods=["GET", "POST"], strict_slashes=False)
     @app.get("/api/v1/ordens_servico/paginacao")
     @endpoint
@@ -285,20 +329,23 @@ def create_app():
     @app.get("/api/v1/<module>/exportar/<format>")
     @endpoint
     def export_list(module, format):
-        if module not in ("servicos", "ordens_servico"):
+        if module not in ("servicos", "ordens_servico", "tipos_servico"):
             raise DomainError("Módulo não encontrado.", 404)
         service = module == "servicos"
-        require("SERVICO_LISTAR" if service else "OS_LISTAR")
+        types = module == "tipos_servico"
+        require("SERVICO_LISTAR" if (service or types) else "OS_LISTAR")
         if format not in ("csv", "pdf"):
             raise DomainError("Formato não suportado.")
-        fault("servicos.exportar" if service else "ordens.exportar")
-        rows = query(store.data, "servicos" if service else "ordens", request.args)
+        fault("servicos.exportar" if service else "tipos.exportar" if types else "ordens.exportar")
+        rows = query_types(store.data, request.args) if types else query(store.data, "servicos" if service else "ordens", request.args)
         if not rows:
             raise DomainError("Não há dados disponíveis para exportação", 422)
-        fields = [service_fields(r) if service else order_fields(r, extended=format == "csv") for r in rows]
-        content = csv_bytes(fields) if format == "csv" else pdf_bytes("Serviços" if service else "Ordens de Serviço", [(f"Registro {i+1}", f) for i,f in enumerate(fields)])
+        fields = [type_fields(r) if types else service_fields(r) if service else order_fields(r, extended=format == "csv") for r in rows]
+        title = "Tipos de Serviço" if types else "Serviços" if service else "Ordens de Serviço"
+        prefix = "tipos_servico_" if types else "exportacao_servicos_" if service else "ordens_servico_"
+        content = csv_bytes(fields) if format == "csv" else pdf_bytes(title, [(f"Registro {i+1}", f) for i,f in enumerate(fields)])
         stamp = datetime.fromisoformat(store.data["clock"]).strftime("%Y%m%d_%H%M%S")
-        return download(content, ("exportacao_servicos_" if service else "ordens_servico_")+stamp+"."+format, format)
+        return download(content, prefix+stamp+"."+format, format)
 
     @app.get("/api/v1/<module>/<id>/export")
     @endpoint
@@ -329,6 +376,23 @@ def create_app():
                     "Lançamento":date_text(account["data_lancamento"])} if account else {"Informação":"Nenhuma conta associada"}))
             stamp = datetime.fromisoformat(d["clock"]).strftime("%Y%m%d_%H%M%S")
             name = f"ordem_servico_{id}_{stamp}.pdf"
+        elif module == "tipos_servico":
+            require("SERVICO_VISUALIZAR")
+            fault("tipos.exportar_individual")
+            row = type_view(record(d, "tipos", id))
+            sections = [("Tipo de Serviço", {"Nome": row["nome"], "Descrição": row["descricao"]})]
+            linked = [s for s in d["servicos"].values() if s.get("tipo_servico_id") == id and not s.get("deletado")]
+            if linked:
+                sections += [
+                    ("Serviço " + s["id"], {
+                        "Nome": s["nome"],
+                        "Periodicidade": "Não recorrente" if not s["periodicidade"] else f"{s['periodicidade']} dias",
+                    })
+                    for s in linked
+                ]
+            else:
+                sections.append(("Serviços associados", {"Informação": "Nenhum serviço associado"}))
+            name = f"tipo_servico_{id}.pdf"
         else:
             raise DomainError("Módulo não encontrado.", 404)
         return download(pdf_bytes("BVapp · Exportação individual", sections), name, "pdf")
@@ -450,6 +514,9 @@ def validate_snapshot(data):
                 raise ValueError("usuário")
             for key in ("nome", "email", "ativo"):
                 u[key]
+        for t in data["tipos"].values():
+            for key in ("nome", "ativo", "deletado"):
+                t[key]
         for s in data["servicos"].values():
             for key in ("nome", "descricao", "status", "deletado", "created_at", "usuario_solicitante_id"):
                 s[key]
