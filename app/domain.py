@@ -7,6 +7,7 @@ from time import monotonic
 from uuid import uuid4
 
 from .seeds import seed
+from ryan.janela import manutencao_na_janela
 
 
 class DomainError(Exception):
@@ -166,7 +167,7 @@ class Store:
                 distance = (due - today).days
                 calculation = dict(servico_id=service["id"], base=basis, previsao=due.isoformat(), dias=distance, resultado="fora da janela")
                 execution["calculos"].append(calculation)
-                if distance > d["config"]["window_days"] or (distance < 0 and not d["config"]["include_overdue"]):
+                if not manutencao_na_janela(distance, d["config"]["window_days"], d["config"]["include_overdue"]):
                     continue
                 if d["config"]["block_open_orders"] and any(o["servico_id"] == service["id"] and not o["deletado"] and o["status"] not in ("Concluída", "Cancelada") for o in d["ordens"].values()):
                     calculation["resultado"] = "OS não finalizada"

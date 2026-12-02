@@ -38,9 +38,13 @@ def base_url(request):
     server = make_server("127.0.0.1", 0, application, threaded=True)
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
+    store = application.extensions["lab_store"]
+    store.start_scheduler()
     try:
         yield f"http://127.0.0.1:{server.server_port}"
     finally:
+        store.stop.set()
+        store.thread.join(timeout=5)
         server.shutdown()
         server.server_close()
         thread.join(timeout=5)
