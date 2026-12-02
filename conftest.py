@@ -38,13 +38,9 @@ def base_url(request):
     server = make_server("127.0.0.1", 0, application, threaded=True)
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    store = application.extensions["lab_store"]
-    store.start_scheduler()
     try:
         yield f"http://127.0.0.1:{server.server_port}"
     finally:
-        store.stop.set()
-        store.thread.join(timeout=5)
         server.shutdown()
         server.server_close()
         thread.join(timeout=5)
@@ -63,8 +59,6 @@ def browser(request, download_dir):
     os.environ.setdefault("SE_AVOID_STATS", "true")
     edge = request.config.getoption("--browser") == "edge"
     options = webdriver.EdgeOptions() if edge else webdriver.ChromeOptions()
-    if not edge and os.environ.get("BVAPP_CHROME_BINARY"):
-        options.binary_location = os.environ["BVAPP_CHROME_BINARY"]
     if request.config.getoption("--headless"):
         options.add_argument("--headless=new")
     options.add_argument("--window-size=1600,1100")

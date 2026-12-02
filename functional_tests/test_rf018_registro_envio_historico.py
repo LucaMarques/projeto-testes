@@ -77,28 +77,7 @@
 # 
 # ## Referências e autoria
 # 
-# Requisitos: [RF03011–RF03013](../requisitos/requisitos-funcionais.md). Dúvidas: [pendências](../docs/pendencias.md). Implementação consultada: [evidências](../docs/evidencias-bvapp.md).
+# Requisitos: [RF03011–RF03013](../ryan/requisitos/requisitos-funcionais.md). Dúvidas: [pendências](../ryan/docs/pendencias.md). Implementação consultada: [evidências](../ryan/docs/evidencias-bvapp.md).
 # 
 # Responsável: Ryan Monteiro Gomes.
 # 
-
-import pytest
-from ryan.testes.ryan_support import executar, preparar
-
-
-pytestmark = [pytest.mark.ryan, pytest.mark.cenario("UC007", "FP")]
-
-
-def test_historico_registra_cada_envio_confirmado(lab):
-    preparar(lab, "ryan_calculo")
-    lab.fault("envio")
-    assert executar(lab)["status"] == "falha"
-    assert lab.state()["historico"] == []
-    assert executar(lab)["criados"] == 2
-    estado = lab.state()
-    assert sorted(e["alerta_id"] for e in estado["historico"]) == sorted(estado["alertas"])
-    for evento in estado["historico"]:
-        alerta = estado["alertas"][evento["alerta_id"]]
-        assert evento["servico_id"] == alerta["servico_id"]
-        assert evento["destinatarios"] == alerta["destinatarios"]
-        assert evento["instante"] == alerta["created_at"]

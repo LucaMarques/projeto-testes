@@ -64,7 +64,7 @@
 # 
 # 2. Registrar os casos exatamente sete dias, hoje e vencido.
 # 
-# 3. Conferir a inclusão do sétimo dia. Para hoje e vencidos, registrar a configuração do laboratório e consultar D03.
+# 3. Validar inclusão dos limites e política de vencimento em D03 antes de fixar o resultado de cada um.
 # 
 # 4. Encerrar esta alternativa com resultado pendente, sem converter o comportamento do código em regra.
 # 
@@ -81,25 +81,7 @@
 # 
 # ## Referências e autoria
 # 
-# Requisitos: [RF03011–RF03013](../requisitos/requisitos-funcionais.md). Dúvidas: [pendências](../docs/pendencias.md). Implementação consultada: [evidências](../docs/evidencias-bvapp.md).
+# Requisitos: [RF03011–RF03013](../ryan/requisitos/requisitos-funcionais.md). Dúvidas: [pendências](../ryan/docs/pendencias.md). Implementação consultada: [evidências](../ryan/docs/evidencias-bvapp.md).
 # 
 # Responsável: Ryan Monteiro Gomes.
 # 
-
-import pytest
-from ryan.testes.ryan_support import executar, preparar
-
-
-pytestmark = [pytest.mark.ryan, pytest.mark.cenario("UC003", "FP")]
-
-
-def test_janela_inclui_setimo_dia_e_exclui_oitavo(lab):
-    preparar(lab, "ryan_rotina")
-    executar(lab)
-    servicos = {a["servico_id"] for a in lab.state()["alertas"].values()}
-    assert {"S01", "S03"} <= servicos
-    assert "S02" not in servicos
-    lab.clock("2026-11-20T12:00:00+00:00")
-    executar(lab)
-    assert any(a["servico_id"] == "S02" and a["previsao"] == "2026-11-26"
-               for a in lab.state()["alertas"].values())

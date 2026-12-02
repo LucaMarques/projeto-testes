@@ -4,7 +4,7 @@ Aplicação local destinada aos cenários de Luca, Mariana e Ryan. Usa Flask e H
 
 O laboratório altera a massa em memória: uma operação de escrita posterior em serviços ou ordens grava a massa corrente do respectivo módulo no JSON. Configurações, auditoria e dados dos demais módulos não são persistidos. Use massas descartáveis: restaurações diferentes das massas padrão podem criar vínculos com dados de apoio que voltam ao padrão após o reinício. As suítes criam instâncias isoladas sem arquivo persistente, exceto nos testes específicos que usam arquivos temporários.
 
-Esta aplicação é uma adaptação para a atividade, não uma execução do BVapp de produção. Os quatro arquivos de Luca em [luca/testes](../luca/testes/) possuem testes Selenium executáveis, preservando os cenários comentados. Mariana também possui testes executáveis; Ryan possui testes executáveis em [ryan/testes](../ryan/testes/). Os cenários de Thatyane são documentais. Veja [execução e cobertura dos testes de Luca](selenium-luca.md).
+Esta aplicação é uma adaptação para a atividade, não uma execução do BVapp de produção. Os quatro arquivos de Luca em [luca/testes](../luca/testes/) possuem testes Selenium executáveis, preservando os cenários comentados. Mariana também possui testes executáveis; os cenários de Ryan e Thatyane são documentais. Veja [execução e cobertura dos testes de Luca](selenium-luca.md).
 
 ## Executar
 
@@ -146,7 +146,7 @@ Foram consultados os projetos locais `bvapp-backend` e `bvapp-frontend`, em espe
 
 - Backend: `src/bvapp/scheduler/servico_job.py`, schemas de OS e mapa documental de rotas de serviços.
 - Frontend: `src/components/features/servicos/servicos-section.tsx` e organização dos componentes de OS e alertas, complementados pelas evidências documentais de Ryan.
-- Regras revisadas: os cenários de [Luca](../luca/testes/), [Mariana](../mariana/testes/) e [Ryan](../ryan/testes/). As expectativas dos cenários prevalecem quando divergem do código observado; lacunas permanecem identificadas acima.
+- Regras revisadas: os 21 arquivos de cenários de [functional_tests](../functional_tests/). As expectativas dos cenários prevalecem quando divergem do código observado; lacunas permanecem identificadas acima.
 
 Implementação: [seeds.py](../app/seeds.py) contém as massas; [domain.py](../app/domain.py), regras e agendador; [__init__.py](../app/__init__.py), rotas e permissões; [exports.py](../app/exports.py), arquivos; [app.js](../app/static/app.js), interação das telas.
 
