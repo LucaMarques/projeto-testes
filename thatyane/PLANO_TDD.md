@@ -9,7 +9,7 @@ Os cenários documentais (`test_rf022` a `test_rf025`) e a documentação em `th
 - Não existia menu ou página `/tipos-servico`, nem rotas de API `/api/v1/tipos_servico/`, nem persistência em JSON para tipos de serviço, nem exportação PDF/CSV de tipos de serviço.
 - Os quatro arquivos de teste continham apenas comentários dos cenários, sem funções `test_` executáveis.
 
-Portanto, diferente do módulo de Serviços (que já estava implementado antes da formalização do TDD), o módulo de Tipos de Serviço é inteiramente desenvolvido nesta branch seguindo o ciclo **TDD verdadeiro** (`[RED]` → `[GREEN]` → `[REFACTOR]`).
+
 
 ## Decisões de alinhamento do TODO.md
 
@@ -33,9 +33,3 @@ Para atender aos pontos levantados em `thatyane/TODO.md` sem quebrar os módulos
 
 As saídas reais de cada etapa estão registradas em [thatyane/testes/resultados/README.md](testes/resultados/README.md).
 
-## Lista de revisão final para Luca
-
-- [ ] Comparar cenários UC001–UC004 com os requisitos RF03001–RF03009 e os testes implementados em `thatyane/testes/`.
-- [ ] Verificar commits `[BASE]`, `[RED]`, `[GREEN]` e `[REFACTOR]` e as evidências reais em `thatyane/testes/resultados/`.
-- [ ] Executar `pytest -m thatyane` e `pytest -m luca` para confirmar que ambos passam e que a compatibilidade com `T01`–`T04` foi preservada.
-- [ ] Conferir persistência em `dados/tipos_servico.json` ao iniciar por `run.py`.
