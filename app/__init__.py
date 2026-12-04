@@ -15,7 +15,7 @@ from .domain import (DomainError, Store, account_view, assets_for, integer,
 from .exports import csv_bytes, date_text, money, order_fields, pdf_bytes, service_fields
 from .ryan_alerts import register_alert_routes
 from .seeds import PERMISSIONS, PRESETS
-from .luca_services import save_service
+from .luca_services import remove_service, save_service
 from .luca_storage import ServiceFile
 from .mariana_orders import TRANSITIONS, save_order
 from mariana.projeto_os.storage import OrderFile
@@ -195,12 +195,7 @@ def create_app():
             if request.method == "PATCH":
                 payload = {"status": payload.get("status")}
             return persist_change(lambda: save_service(store.data, payload, user()["id"], id), "servicos", service_file)
-        if any(o["servico_id"] == id for o in store.data["ordens"].values()):
-            raise DomainError("Existe Ordem de Serviço vinculada; a exclusão está bloqueada.", 409)
-        def remove():
-            row["deletado"] = True
-            return {"ok": True}
-        return persist_change(remove, "servicos", service_file)
+        return persist_change(lambda: remove_service(store.data, id), "servicos", service_file)
 
     @app.get("/api/v1/servicos/<id>/ativos")
     @app.get("/api/v1/servicos/<id>/ordens-servico")

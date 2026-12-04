@@ -13,4 +13,12 @@ Execuções em Windows, em 30/11/2026, com Python 3.15.2, pytest 9.2.0 e ambient
 
 Os testes unitários do armazenamento foram acrescentados após a implementação, como validação adicional. Não representam um ciclo RED anterior e não devem ser apresentados como tal.
 
-Em 04/12/2026, a execução de `python -m pytest luca/testes/unitarios` passou nos 3 casos de armazenamento e nos 14 casos adicionais de [regras de serviços](../unitarios/test_regras_servicos.py). O [relatório JUnit](unitarios-servicos.xml) registra os 17 casos. As regras já existiam e não precisaram de alteração.
+## Testes unitários de Luca
+
+Execute na raiz: `python -m pytest luca/testes/unitarios -q`. O [relatório JUnit](unitarios-servicos.xml) registra 62 casos aprovados em 04/12/2026:
+
+- [Armazenamento](../unitarios/test_armazenamento_unitario.py): leitura, gravação e preservação do arquivo em caso de falha.
+- [Manutenção de serviços](../unitarios/test_regras_servicos.py): regras de criação e edição, validações, auditoria, exclusão lógica e bloqueio por OS.
+- [Consulta, detalhe e exportação](../unitarios/test_consulta_exportacao.py): filtros, ordenação, campos derivados, conteúdo CSV e PDF com múltiplas páginas.
+
+As verificações usam funções de domínio e de exportação diretamente. Permissões HTTP, controles de paginação da interface e downloads no navegador continuam nos testes funcionais.

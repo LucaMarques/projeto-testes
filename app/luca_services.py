@@ -61,3 +61,9 @@ def save_service(data, payload, user_id, id=None):
     return service_view(data, row)
 
 
+def remove_service(data, id):
+    row = record(data, "servicos", id)
+    if any(order["servico_id"] == id for order in data["ordens"].values()):
+        raise DomainError("Existe Ordem de Serviço vinculada; a exclusão está bloqueada.", 409)
+    row["deletado"] = True
+    return {"ok": True}
