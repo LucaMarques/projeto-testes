@@ -141,8 +141,6 @@ def test_card_zero_abre_listagem_vazia(gestao, lab, slug, status, prefixo):
     lab.prepare(lambda dados: [ordem.update(deletado=True) for ordem in dados["ordens"].values() if ordem["status"] == status])
     gestao.driver.get(gestao.base_url + "/ordens-servico")
     gestao.wait_list()
-    # Indicadores e tabela carregam em requisiÃ§Ãµes separadas; a tabela pronta
-    # nÃ£o garante que os cards deixaram o estado "Carregando".
     gestao.wait.until(lambda _: contagem(gestao, slug) == "0")
     gestao.click(f'#stats [data-testid="indicador-{slug}"] a')
     gestao.wait_list()
