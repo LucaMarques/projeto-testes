@@ -12,3 +12,5 @@ Execuções em Windows, em 30/11/2026, com Python 3.15.2, pytest 9.2.0 e ambient
 | Validação após refatoração | `.\.venv\Scripts\python.exe -m pytest luca/testes --headless -q -x -p no:cacheprovider --basetemp=.cache/pytest-tdd-luca --junitxml=luca/testes/resultados/refatoracao.xml` | 172 passaram; ver [relatório JUnit](refatoracao.xml). |
 
 Os testes unitários do armazenamento foram acrescentados após a implementação, como validação adicional. Não representam um ciclo RED anterior e não devem ser apresentados como tal.
+
+Em 04/12/2026, a execução de `python -m pytest luca/testes/unitarios` passou nos 3 casos de armazenamento e nos 14 casos adicionais de [regras de serviços](../unitarios/test_regras_servicos.py). O [relatório JUnit](unitarios-servicos.xml) registra os 17 casos. As regras já existiam e não precisaram de alteração.

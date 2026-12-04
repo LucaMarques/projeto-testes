@@ -18,9 +18,9 @@ As evidências estão em [resultados](testes/resultados/README.md). Os testes un
 
 | Módulo | Cenários da atividade | Arquivos funcionais | Testes coletados no módulo |
 | --- | --- | --- | ---: |
-| [Luca — Serviços](testes/) | UC001–UC006 (UC001–UC003 compartilham o fluxo de CRUD) | RF001–RF004 | 171 |
+| [Luca — Serviços](testes/) | UC001–UC006 (UC001–UC003 compartilham o fluxo de CRUD) | RF001–RF004 | 185 |
 | [Mariana — Ordens de Serviço](../mariana/cenarios.md) | UC001–UC007 | RF005–RF011 | 108 |
 | [Ryan — Alertas](../ryan/cenarios.md) | UC001–UC010 | RF012–RF021 | 23 |
 | [Thatyane — Tipos de Serviço](../thatyane/cenarios.md) | UC001–UC004 | RF022–RF025 | 30 |
 
-A coleta atual totaliza 332 testes.
+A coleta atual totaliza 346 testes. Os 185 de Luca se dividem em 168 funcionais e 17 unitários.
