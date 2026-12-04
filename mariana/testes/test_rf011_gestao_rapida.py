@@ -109,10 +109,12 @@ def test_cards_e_listagens_por_status(gestao, lab, slug, status, prefixo):
     for outro_slug, _, _ in STATUS:
         assert contagem(ui, outro_slug) == "11"
     ui.search("AB01")
+    ui.wait.until(lambda _: contagem(ui, "abertas") == "11")
     for outro_slug, _, _ in STATUS:
         assert contagem(ui, outro_slug) == "11"
     ui.click(f'#stats [data-testid="indicador-{slug}"] a')
     assert ui.driver.current_url.split("?")[0].endswith("/ordens-servico/" + slug)
+    ui.wait.until(lambda _: status in ui.text(".page-heading h1"))
     assert status in ui.text(".page-heading h1")
     ids = ui.all_ids()
     esperados = {f"{prefixo}{numero:02}" for numero in range(1, 12)}
@@ -139,7 +141,9 @@ def test_card_zero_abre_listagem_vazia(gestao, lab, slug, status, prefixo):
     lab.prepare(lambda dados: [ordem.update(deletado=True) for ordem in dados["ordens"].values() if ordem["status"] == status])
     gestao.driver.get(gestao.base_url + "/ordens-servico")
     gestao.wait_list()
-    assert contagem(gestao, slug) == "0"
+    # Indicadores e tabela carregam em requisiÃ§Ãµes separadas; a tabela pronta
+    # nÃ£o garante que os cards deixaram o estado "Carregando".
+    gestao.wait.until(lambda _: contagem(gestao, slug) == "0")
     gestao.click(f'#stats [data-testid="indicador-{slug}"] a')
     gestao.wait_list()
     assert gestao.ids() == []
